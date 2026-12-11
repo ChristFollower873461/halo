@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from halo_training.engines import ChatRenderer, Sampling, make_engine  # noqa: E402
-from halo_training.episodes import Episode, run_episodes, specs_for_split, summarize  # noqa: E402
+from halo_training.episodes import Episode, read_job_ids, run_episodes, specs_for_split, summarize  # noqa: E402
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -34,6 +34,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--engine", choices=["vllm", "hf"], default="vllm")
     p.add_argument("--n", type=int, default=0, help="First n jobs only (0 = all).")
+    p.add_argument("--job_ids_file", default=None, help="Only these jobs of the split (one id per line).")
     p.add_argument(
         "--split",
         choices=["heldout", "train"],
@@ -64,7 +65,7 @@ def main(argv=None) -> dict:
     )
     engine = make_engine(args.engine, args.model, revision=args.revision, **kwargs)
     sampling = Sampling(args.temperature, args.top_p, args.top_k, args.max_tokens)
-    specs = specs_for_split(args.split, args.n or None)
+    specs = specs_for_split(args.split, args.n or None, job_ids=read_job_ids(args.job_ids_file))
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     per_seed = {}
@@ -102,6 +103,7 @@ def main(argv=None) -> dict:
         "revision": args.revision,
         "engine": args.engine,
         "split": args.split,
+        "job_ids_file": args.job_ids_file,
         "n_jobs": len(specs),
         "seeds": args.seeds,
         "sampling": {

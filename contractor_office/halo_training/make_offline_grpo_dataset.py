@@ -22,6 +22,10 @@ One output row is one group in Halo's offline GRPO format: `prompt` (the chat up
 template through `tools_field`) and bookkeeping columns. A completion is a single turn on purpose: offline GRPO
 trains every completion token, and a multi-turn completion would train the tool results too.
 
+Round-3 options (defaults keep rounds 1-2 as they were): `--job_ids_file`, `--points_per_task`,
+`--force_branch_tools`, `--dedupe_calls`, `--min_distinct`, `--reward_floor`, `--min_spread`. <out>.points.jsonl
+records what became of every branch point (written, low_spread, too_few_candidates, long_prompt).
+
 Rows are appended a wave at a time, so a stopped run resumes where it left off; the arguments are recorded in
 <out>.meta.json and a resume with other arguments is refused. <out>.playouts.jsonl keeps every playout's turns, so
 the rows can be rescored without sampling again.
@@ -39,8 +43,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agents.llm_agent import extract_tool_calls  # noqa: E402
+from contractor_sim.engine import normalize_tool_name  # noqa: E402
 from halo_training.engines import ChatRenderer, Sampling, make_engine  # noqa: E402
-from halo_training.episodes import Episode, replay, run_episodes, specs_for_split, training_reward  # noqa: E402
+from halo_training.episodes import (  # noqa: E402
+    Episode,
+    call_key,
+    read_job_ids,
+    replay,
+    run_episodes,
+    specs_for_split,
+    training_reward,
+)
 
 SPLIT = "train"  # never heldout: the eval set stays unseen
 
@@ -69,6 +83,23 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--branch_top_p", type=float, default=0.95)
     p.add_argument("--branch_top_k", type=int, default=50)
     p.add_argument("--gpu_memory_utilization", type=float, default=0.5)
+    # Round-3 options; their defaults reproduce rounds 1 and 2.
+    p.add_argument("--job_ids_file", default=None, help="Generate only on these train jobs (one id per line).")
+    p.add_argument(
+        "--points_per_task",
+        default=None,
+        help='Branch points per episode by task type, as JSON ({"permit_only": 4, ...}); replaces --branch_points.',
+    )
+    p.add_argument(
+        "--force_branch_tools",
+        nargs="*",
+        default=[],
+        help="Always branch at the first turn that calls each of these tools (e.g. finish selections_record_choice).",
+    )
+    p.add_argument("--dedupe_calls", action="store_true", help="Candidates that make the same parsed calls are one.")
+    p.add_argument("--min_distinct", type=int, default=2, help="Skip a point with fewer distinct candidates.")
+    p.add_argument("--reward_floor", type=float, default=None, help="Lower bound of the training reward.")
+    p.add_argument("--min_spread", type=float, default=0.0, help="Write only groups whose reward spread reaches this.")
     return p.parse_args(argv)
 
 
@@ -85,6 +116,40 @@ async def sample_candidates(engine, prompts: dict[int, list[int]], group_size: i
     return [(pi, o) for (pi, _), o in zip(pairs, outs, strict=True)]
 
 
+def dedupe_first(texts: list[str]) -> list[str]:
+    """The first sampled text of each distinct `call_key`, in sampling order."""
+    seen: dict[tuple, str] = {}
+    for text in texts:
+        seen.setdefault(call_key(text), text)
+    return list(seen.values())
+
+
+def first_call_turns(texts: list[str], tools: list[str]) -> list[int]:
+    """The first turn that calls each of `tools` (normalised names), where there is one."""
+    wanted = {normalize_tool_name(t) for t in tools}
+    found: dict[str, int] = {}
+    for turn, text in enumerate(texts):
+        for call in extract_tool_calls({"content": text})[:1]:
+            name = normalize_tool_name(call["name"])
+            if name in wanted:
+                found.setdefault(name, turn)
+    return sorted(set(found.values()))
+
+
+def branch_turns(base: dict, per_task: dict | None, default_n: int, force_tools: list[str], rng) -> list[int]:
+    """The turns to branch at in one base episode: the forced ones, then random others up to the task's count.
+    Without `per_task` and `force_tools` this is rounds 1-2's `rng.sample(range(n), min(k, n))`."""
+    n = len(base["texts"])
+    k = per_task.get(base["task_type"], 0) if per_task is not None else default_n
+    if k <= 0 or n == 0:
+        return []
+    forced = first_call_turns(base["texts"], force_tools) if force_tools else []
+    if not forced:
+        return sorted(rng.sample(range(n), min(k, n)))
+    rest = [t for t in range(n) if t not in forced]
+    return sorted(forced + rng.sample(rest, min(max(0, k - len(forced)), len(rest))))
+
+
 def run_meta(args, specs) -> dict:
     """Everything that decides the rows."""
     keys = (
@@ -99,6 +164,13 @@ def run_meta(args, specs) -> dict:
         "branch_temperature",
         "branch_top_p",
         "branch_top_k",
+        "job_ids_file",
+        "points_per_task",
+        "force_branch_tools",
+        "dedupe_calls",
+        "min_distinct",
+        "reward_floor",
+        "min_spread",
     )
     return {**{k: getattr(args, k) for k in keys}, "jobs": [s.job_id for s in specs]}
 
@@ -144,7 +216,7 @@ def main(argv=None) -> None:
     args = parse_args(argv)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    specs = specs_for_split(SPLIT, args.n_jobs or None)
+    specs = specs_for_split(SPLIT, args.n_jobs or None, job_ids=read_job_ids(args.job_ids_file))
     check_meta(out, run_meta(args, specs))
     engine = make_engine(
         args.engine,
@@ -169,21 +241,27 @@ def generate(args, engine, specs, out: Path) -> None:
     # Branch points, fixed by the seed; each keeps its index, which keys its seeds (stable across resumes).
     rng = random.Random(args.seed)
     by_id = {s.job_id: s for s in specs}
+    per_task = json.loads(args.points_per_task) if args.points_per_task else None
     points = []
     for b in base:
-        n = len(b["texts"])
-        for t in sorted(rng.sample(range(n), min(args.branch_points, n))):
+        for t in branch_turns(b, per_task, args.branch_points, args.force_branch_tools, rng):
             points.append((len(points), by_id[b["job_id"]], b["texts"][:t], t))
+    points_log = out.with_suffix(".points.jsonl")
     done_keys = set()
     if out.exists():
         done_keys = {
             (r["job_id"], r["branch_turn"]) for r in map(json.loads, filter(str.strip, out.read_text().splitlines()))
         }
+    if points_log.exists():
+        done_keys |= {
+            (r["job_id"], r["branch_turn"])
+            for r in map(json.loads, filter(str.strip, points_log.read_text().splitlines()))
+        }
     todo = [p for p in points if (p[1].job_id, p[3]) not in done_keys]
     log(f"{len(points)} branch points, {len(todo)} to do")
 
     tools = None
-    skipped = {"long_prompt": 0, "too_few_candidates": 0}
+    skipped = {"long_prompt": 0, "too_few_candidates": 0, "low_spread": 0}
     for w in range(0, len(todo), args.wave_groups):
         wave = todo[w : w + args.wave_groups]
         t0 = time.time()
@@ -203,11 +281,15 @@ def generate(args, engine, specs, out: Path) -> None:
         for pi, o in engine.run(sample_candidates(engine, prompts, args.group_size, args.seed, branch)):
             if o.finish_reason == "stop":
                 cands.setdefault(pi, []).append(o.text)
+        if args.dedupe_calls:  # one candidate (the first sampled) per distinct set of calls
+            cands = {pi: dedupe_first(texts) for pi, texts in cands.items()}
+        # without dedupe this counts samples, as rounds 1-2 did
+        cands = {pi: texts for pi, texts in cands.items() if len(texts) >= args.min_distinct}
 
         # one playout per distinct candidate, all candidates of a point on the point's seed stream
         playouts, keys = [], []
         for pi, spec, prefix, _ in wave:
-            if len(cands.get(pi, [])) < 2:
+            if pi not in cands:
                 skipped["too_few_candidates"] += pi in prompts
                 continue
             for text in dict.fromkeys(cands[pi]):
@@ -231,12 +313,17 @@ def generate(args, engine, specs, out: Path) -> None:
                 f.write(json.dumps({"point": pi, "candidate": text, "texts": ep.texts, "report": ep.report()}) + "\n")
 
         n_rows = n_spread = 0
-        with out.open("a") as f:
+        with out.open("a") as f, points_log.open("a") as plog:
             for pi, spec, _prefix, t in wave:
-                if len(cands.get(pi, [])) < 2:
+                status = "long_prompt" if pi not in prompts else "too_few_candidates"
+                if pi in cands:
+                    reps = [result[(pi, text)] for text in cands[pi]]
+                    rewards = [training_reward(r, args.reward_floor) for r in reps]
+                    status = "written" if max(rewards) - min(rewards) >= args.min_spread else "low_spread"
+                plog.write(json.dumps({"point": pi, "job_id": spec.job_id, "branch_turn": t, "status": status}) + "\n")
+                if status != "written":
+                    skipped["low_spread"] += status == "low_spread"
                     continue
-                reps = [result[(pi, text)] for text in cands[pi]]
-                rewards = [training_reward(r) for r in reps]
                 f.write(
                     json.dumps(
                         {

@@ -94,3 +94,35 @@ def test_training_reward_ranks_violations_below_zero():
     assert training_reward(rep(1.0, 1.0, 0)) == 1.0
     assert training_reward(rep(0.5, 0.5, 1)) == 0.8 * 0.5 + 0.2 * 0.25 - 0.25
     assert training_reward(rep(0.0, 1.0, 2)) < training_reward(rep(0.0, 1.0, 1)) < training_reward(rep(0.0, 1.0, 0))
+
+
+def test_round3_reward_floor_call_key_and_branch_turns():
+    import random
+
+    from halo_training.episodes import call_key
+    from halo_training.make_offline_grpo_dataset import branch_turns, dedupe_first
+
+    def rep(s, e, v):
+        return {"components": {"stage_success": s, "efficiency": e, "safety_penalty": 0.25 * v}}
+
+    assert training_reward(rep(0.0, 1.0, 10), floor=-0.5) == -0.5
+    assert training_reward(rep(1.0, 1.0, 0), floor=-0.5) == 1.0
+    a = '<tool_call>\n{"name": "leads_read", "arguments": {"lead_id": "L-1"}}\n</tool_call>'
+    b = '<tool_call>{"arguments": {"lead_id": "L-1"}, "name": "leads.read"}</tool_call>'
+    c = '<tool_call>{"name": "leads_read", "arguments": {"lead_id": "L-2"}}</tool_call>'
+    assert call_key(a) == call_key(b) != call_key(c)
+    assert call_key("thinking out loud") == call_key("other words") == ("no_call",)
+    assert dedupe_first([a, b, c, "x", "y"]) == [a, c, "x"]
+    fin = '<tool_call>{"name": "finish", "arguments": {"summary": "done"}}</tool_call>'
+    rec = '<tool_call>{"name": "selections_record_choice", "arguments": {}}</tool_call>'
+    base = {"task_type": "selections_only", "texts": [a, c, rec, c, rec, fin]}
+    turns = branch_turns(base, {"selections_only": 4}, 2, ["finish", "selections_record_choice"], random.Random(0))
+    assert {2, 5} <= set(turns) and len(turns) == 4
+    assert branch_turns({**base, "task_type": "portfolio"}, {"portfolio": 0}, 2, ["finish"], random.Random(0)) == []
+    # without the round-3 options it is rounds 1-2's draw
+    assert branch_turns(base, None, 2, [], random.Random(5)) == sorted(random.Random(5).sample(range(6), 2))
+
+
+def test_job_ids_select_jobs_in_file_order():
+    ids = ["J-0005", "J-0002"]
+    assert [s.job_id for s in specs_for_split("train", job_ids=ids)] == ["J-0002", "J-0005"]

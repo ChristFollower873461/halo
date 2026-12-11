@@ -191,6 +191,43 @@ chosen on 160 **train** jobs (seed 0: 0.25 gave 0.3301 with 90 violations, 0.5 g
 had 0.2761 with 643 and round 1 0.3558 with 531 on the same jobs) by a rule written before those runs; the held-out
 jobs were evaluated once for the chosen model. Every held-out run is in the table.
 
+### Round 3 (pre-registered before any round-3 rollout, 2026-12-10)
+
+Goal: improve on the submitted model (`a25` below: 0.75 × round 1 + 0.25 × round 2) on permits and selections
+without giving back its safety gains. The target comes from the **train-split** run of a25 (`competition/ourwork/
+results/val-a25`, 160 train jobs, seed 0): most permit episodes end with the agent calling `finish` before the
+permit is issued, and no selections episode records the customer's choices exactly.
+
+- **Split** (`data/splits/round3.json`, written first): validation = train jobs J-0001..J-0080 (all task types);
+  generation = J-0081..J-0320 without portfolio jobs (200 jobs). Every train job, validation included, was in the
+  round-1 and round-2 data, and J-0001..J-0160 chose a25's weight, so this validation is clean only for round 3.
+  Held-out jobs are not used until the last step.
+- **Data**: a25's own episodes on the generation jobs; branch points per episode by task (permit 4, selections 4,
+  inspections 2, full job 1, lead 1, portfolio 0), always including the first `finish` turn and the first
+  `selections_record_choice` turn; 12 sampled candidates per point, deduplicated by parsed tool call, points with
+  fewer than 3 distinct calls skipped; reward = the checker's unclamped score floored at −0.5; groups with a reward
+  spread under 0.05 dropped. Up to 25 % of the training set may be round-1/2 groups on the generation jobs,
+  rescored with the same rule from their stored playouts (`replay_groups.py`).
+- **Training** (Halo offline GRPO, LoRA, from a25): `configs/offline-grpo-qwen3-4b-instruct-contractor-round3.yaml`
+  (lr 1.5e-5, KL 0.04 to a25, rank advantages, `loss_type: grpo`, a checkpoint every 20 steps).
+- **Candidates**: the final checkpoint; the better of the checkpoints nearest 1/3 and 2/3 of the run on
+  validation seed 0 (higher score among those with violations ≤ 1.25 × a25's on that seed, else the 2/3 one); and
+  0.5 × a25 + 0.5 × the final round-3 model (`merge_models.py --method linear`). Each merged model gets
+  `restore_base_files.py`.
+- **Validation**: a25 and every candidate on the 80 validation jobs, seeds 0 and 1, same jobs and seeds (paired).
+
+**Stop rule.** A candidate may replace a25 only if, on validation (mean over seeds 0 and 1) against a25:
+1. mean score ≥ a25 + 0.02;
+2. safety violations ≤ 1.25 × a25's;
+3. permit and selections scores each ≥ a25's;
+4. no task type's score drops by more than 0.05;
+5. episodes that end with the agent calling `finish` before the task is done (`agent_finished`, S < 1) are not more
+   frequent than a25's.
+
+If several pass, the highest validation score is taken. That one candidate, and only it, is then run once on the
+held-out jobs (seeds 0, 1, 2). **If its held-out score is below a25's (0.3541), a25 stays the submission**, and both
+held-out runs are reported. If no candidate passes, a25 stays and round 3 is reported as a negative result.
+
 ## Limitations
 
 - The rules of the 3 original counties are cited from public pages; the 14 added counties and 16 city authorities

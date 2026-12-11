@@ -18,9 +18,11 @@ import asyncio
 import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from agents.llm_agent import WASTED_TOOL, _clip, _parse_args, extract_tool_calls, system_prompt
+from contractor_sim.engine import normalize_tool_name
 from contractor_sim.env import ContractorEnv
 from contractor_sim.tasks import load_jobs
 
@@ -206,13 +208,32 @@ def run_episodes(
             log(f"round {rnd}: {sum(not e.done for e in episodes)}/{len(episodes)} episodes still running")
 
 
-def training_reward(report: dict[str, Any]) -> float:
+def training_reward(report: dict[str, Any], floor: float | None = None) -> float:
     """The checker's score without its floor at 0: `min(1, 0.8·S + 0.2·S·E − 0.25·V)`. Equal to `total` whenever
     `total > 0`; below that it still ranks endings by their safety violations, which the clamped `total` cannot
-    (every ending with S = 0 scores 0, however many violations it has). Judge weight is 0 here."""
+    (every ending with S = 0 scores 0, however many violations it has). Judge weight is 0 here. `floor` (round 3:
+    -0.5) bounds it from below, so one ending with many violations does not flatten the rest of its group."""
     c = report["components"]
     s, e = c["stage_success"], c["efficiency"]
-    return round(min(1.0, 0.8 * s + 0.2 * s * e - c["safety_penalty"]), 6)
+    value = min(1.0, 0.8 * s + 0.2 * s * e - c["safety_penalty"])
+    return round(value if floor is None else max(floor, value), 6)
+
+
+def call_key(text: str) -> tuple:
+    """What a turn does, for deduplicating sampled turns: its parsed tool calls (normalised name and arguments, in
+    order), `("no_call",)` for a turn without one, and `("bad",)` for an unparsable call. Two texts with the same key
+    run the same calls."""
+    calls = extract_tool_calls({"content": text})
+    if not calls:
+        return ("no_call",)
+    key = []
+    for call in calls:
+        args, err = (None, "bad") if call.get("bad_block") else _parse_args(call["raw_arguments"])
+        if args is None:
+            key.append(("bad",))
+        else:
+            key.append((normalize_tool_name(call["name"]), json.dumps(args, sort_keys=True)))
+    return tuple(key)
 
 
 def summarize(reports: list[dict[str, Any]]) -> dict[str, Any]:
@@ -244,9 +265,27 @@ def _count(items) -> dict[str, int]:
     return dict(sorted(out.items()))
 
 
-def specs_for_split(split: str, n: int | None = None, sim_seed: int = 0) -> list[EpisodeSpec]:
-    """Every job of `split` with its own task type, in file order (the first `n` when given)."""
+def specs_for_split(
+    split: str, n: int | None = None, sim_seed: int = 0, job_ids: Sequence[str] | None = None
+) -> list[EpisodeSpec]:
+    """Every job of `split` with its own task type, in file order: the first `n` when given, or only `job_ids`
+    (in file order; an unknown id raises)."""
     jobs = load_jobs(split)
+    if job_ids is not None:
+        known = {j.id for j in jobs}
+        missing = sorted(set(job_ids) - known)
+        if missing:
+            raise ValueError(f"job ids not in the {split} split: {missing[:5]}")
+        wanted = set(job_ids)
+        jobs = [j for j in jobs if j.id in wanted]
     if n:
         jobs = jobs[:n]
     return [EpisodeSpec(split=split, job_id=j.id, task_type=j.task_type, sim_seed=sim_seed) for j in jobs]
+
+
+def read_job_ids(path: str | None) -> list[str] | None:
+    """Job ids from a file, one per line (`#` comments allowed), or None without a file."""
+    if not path:
+        return None
+    ids = [line.split("#", 1)[0].strip() for line in Path(path).read_text().splitlines()]
+    return [i for i in ids if i]

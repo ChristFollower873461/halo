@@ -15,3 +15,4 @@ extend = "../pyproject.toml"
 # The sim's few function-level imports break import cycles between engine, golden, jobgen and tasks.
 "contractor_sim/*.py" = ["PLC0415"]
 "halo_training/restore_base_files.py" = ["T20"]
+"halo_training/replay_groups.py" = ["T20"]
