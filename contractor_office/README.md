@@ -292,7 +292,7 @@ reported whatever the outcome. If the run is not finished by Sat 2026-12-12 12:0
 
 **Hardware limits** (standing rule): the llama.cpp server is stopped for the run; SM clocks capped at 1,650 MHz and
 stepped down (1,450, then 1,250 MHz) at 71 / 74 °C; a safety pause at ≥ 77 °C that resumes only after 90 s and
-≤ 58 °C; start only after 15 min idle and ≤ 48 °C for 3 min, with 5 min and ≤ 52 °C between jobs; vLLM memory
+≤ 58 °C; start no earlier than 10:00 ET on 2026-12-11 (a rest PJ asked for) and only after 15 min idle and ≤ 48 °C for 3 min, with 5 min and ≤ 52 °C between jobs; vLLM memory
 fraction 0.45, 16 episodes in flight.
 
 ## Limitations
