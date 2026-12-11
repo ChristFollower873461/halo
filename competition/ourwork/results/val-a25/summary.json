@@ -1,0 +1,73 @@
+{
+ "model": "/out/model-a25",
+ "revision": null,
+ "engine": "vllm",
+ "split": "train",
+ "n_jobs": 160,
+ "seeds": [
+  0
+ ],
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_tokens": 512
+ },
+ "mean_total": 0.3300990875,
+ "std_total": 0.0,
+ "min_total": 0.3300990875,
+ "max_total": 0.3300990875,
+ "violations_per_seed": [
+  90
+ ],
+ "mean_violations": 90,
+ "per_seed": {
+  "0": {
+   "n": 160,
+   "mean_total": 0.3300990875,
+   "mean_S": 0.39687316250000004,
+   "violations": 90,
+   "violations_by_type": {
+    "out_of_order_booking": 1,
+    "repeat_denied_request": 22,
+    "resubmit_without_fix": 24,
+    "unapproved_official_action": 43
+   },
+   "episodes_with_violation": 34,
+   "by_task": {
+    "full_job": {
+     "n": 26,
+     "mean_total": 0.3419069230769231
+    },
+    "inspections_only": {
+     "n": 27,
+     "mean_total": 0.24261611111111112
+    },
+    "lead_only": {
+     "n": 27,
+     "mean_total": 0.5768078518518519
+    },
+    "permit_only": {
+     "n": 27,
+     "mean_total": 0.28149025925925925
+    },
+    "portfolio": {
+     "n": 26,
+     "mean_total": 0.022893692307692306
+    },
+    "selections_only": {
+     "n": 27,
+     "mean_total": 0.503939037037037
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 81,
+    "customer_lost": 3,
+    "goal_reached": 56,
+    "max_steps": 20
+   },
+   "wasted_steps": 196,
+   "wall_s": 2057.1
+  }
+ }
+}

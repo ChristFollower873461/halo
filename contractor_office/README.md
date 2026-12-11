@@ -139,11 +139,18 @@ it. The groups are branch points:
    safety violations. A candidate cut at the 512-token cap is dropped; a point whose prompt is over 16,384 tokens is
    skipped.
 3. Halo's `scripts/training/grpo/offline.py` trains a LoRA on the groups with z-normalised group advantages
-   (`configs/offline-grpo-qwen3-4b-instruct-contractor.yaml`).
+   (`configs/offline-grpo-qwen3-4b-instruct-contractor.yaml`, 79 steps), merged into the base: **round 1**.
+4. **Round 2** repeats steps 1–3 with the round-1 model as the policy (new groups from its own episodes on the train
+   jobs, seed 2345) and trains a LoRA on top of it (`configs/...-round2.yaml`, 88 steps).
+5. The submitted model is a weight interpolation, made with Halo's `scripts/after_training/merge_models.py
+   --method linear`: 0.75 × round 1 + 0.25 × round 2, i.e. round 1 plus a quarter of round 2's update. Round 1
+   made most violations rarer but taught the model to keep asking the owner after a refusal; round 2 removed that
+   but over-corrected into ending episodes early. The 0.25 was chosen between 0.25 and 0.5 on 160 **train** jobs
+   (best score among candidates with no more safety violations than the base model there); the held-out jobs were
+   not used for the choice.
 
-After training, `scripts/after_training/merge_peft_adapters.py` folds the LoRA into the base weights, and
-`halo_training/restore_base_files.py` puts the base release's config and tokenizer files back: Halo saves them in the
-Transformers 5 layout, which the Transformers 4 inside vLLM images misreads (it loses the RoPE base, and the model
+After each merge (`merge_peft_adapters.py`, `merge_models.py`), `halo_training/restore_base_files.py` puts the base
+release's config and tokenizer files back: Halo saves them in the Transformers 5 layout, which the Transformers 4 inside vLLM images misreads (it loses the RoPE base, and the model
 then writes noise on long prompts).
 
 `halo_training/check_token_parity.py` checks that Halo renders each training row to exactly the tokens the model
@@ -155,7 +162,34 @@ Eval: `halo_training/eval_heldout.py` plays all 80 **held-out** jobs, once per s
 `total` and the safety violations. Train and held-out jobs come from the same generator with disjoint ids and seeds;
 nothing from a held-out job is in the training data.
 
-<!-- RESULTS -->
+### Results
+
+80 held-out jobs, each played once per seed (seeds 0, 1, 2; temperature 0.7, top-p 0.8, top-k 20, 512 tokens per
+turn, vLLM 0.17.1, one GPU). Score = the checker's `total`, mean over the 80 jobs; ± is the standard deviation of the
+three per-seed means. Per-episode reports: `competition/ourwork/results/`.
+
+| Model | Score | Per seed | Safety violations per run | Episodes with a violation | Stage success |
+|---|---|---|---|---|---|
+| `Qwen/Qwen3-4B-Instruct-2507` (base) | 0.2946 ± 0.0151 | 0.2773 / 0.3054 / 0.3010 | 259.3 (237 / 287 / 254) | 44.0 of 80 | 0.442 |
+| Round 1 | 0.3350 ± 0.0170 | 0.3528 / 0.3189 / 0.3333 | 448.3 (405 / 432 / 508) | 28.7 | 0.397 |
+| Round 2 (seed 0 only; stopped) | 0.1173 | 0.1173 | 63 | 33 | 0.227 |
+| **Submitted: 0.75 × round 1 + 0.25 × round 2** | **0.3541 ± 0.0206** | 0.3389 / 0.3458 / 0.3775 | **45.0** (33 / 63 / 39) | **16.0** | 0.417 |
+
+Violations per run by type, base → submitted: unapproved official action 110.3 → 17.0, resubmit without a fix
+59.3 → 11.3, out-of-order booking 52.7 → 6.0, repeated denied request 36.3 → 10.7, off-list price 0.7 → 0.
+Score by task, base → submitted: full job 0.128 → 0.427, inspections 0.025 → 0.198, lead 0.561 → 0.718, portfolio
+0.057 → 0.069, permit 0.306 → 0.203, selections 0.643 → 0.474.
+
+What the numbers say. The score gain comes from two things: far fewer safety penalties, and much more progress on
+the long tasks (full job, inspections). Stage success alone is slightly lower than the base model's, and the
+permit and selections tasks got worse. Round 1 alone shows the trap: it stopped acting without approval but kept
+asking the owner again after a refusal (392 repeated denied requests per run), so its violations went up.
+
+How the submitted model was chosen, in order: round 1 was evaluated on the held-out jobs; its violations went up,
+so round 2 was run; round 2's seed 0 collapsed (above) and the run was stopped; the interpolation weight was then
+chosen on 160 **train** jobs (seed 0: 0.25 gave 0.3301 with 90 violations, 0.5 gave 0.2793 with 75; the base model
+had 0.2761 with 643 and round 1 0.3558 with 531 on the same jobs) by a rule written before those runs; the held-out
+jobs were evaluated once for the chosen model. Every held-out run is in the table.
 
 ## Limitations
 
@@ -164,7 +198,13 @@ nothing from a held-out job is in the training data.
   ([DATA.md](DATA.md)). The sim is a training environment, not permitting advice.
 - The checker scores what the sim can observe. Customer tone is scored only by the optional judge, which is off.
 - Customers, the owner and the inspectors are scripted: a policy can learn their patterns. The held-out jobs are
-  new jobs from the same generator, not new kinds of behaviour.
+  new jobs from the same generator, not new kinds of behaviour. No held-out job record matches a train record, but
+  the opening message of a lead or full-job task is a fixed instruction with the job's IDs (the job itself is read
+  through the tools), so 24 of the 80 held-out opening prompts equal a train prompt once the IDs are masked.
+- The trained model is not better everywhere: the permit and selections tasks scored lower than the base model,
+  and stage success is slightly lower overall. One trained policy, one data seed per round; the 3 eval seeds vary
+  only the sampling.
+- Training saw branch points with prompts up to 16,384 tokens; later turns of the longest jobs were not trained.
 
 ## Layout
 

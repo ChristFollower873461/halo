@@ -26,8 +26,18 @@ assistant turn, so no tool output is trained. Halo's own code is unchanged.
 
 ## Result
 
-<!-- DRAFT: filled from the eval runs. Mean checker score (0-1) over the 80 held-out jobs, 3 seeds, base vs trained,
-plus safety violations. -->
+Mean checker score (0 to 1) over the 80 held-out jobs, 3 sampling seeds (0, 1, 2; temperature 0.7, top-p 0.8,
+top-k 20, 512 tokens per turn; vLLM 0.17.1, bf16, one GPU):
+
+- Score: **0.2946 → 0.3541** (sd of the per-seed means 0.0151 → 0.0206). Per seed: 0.2773 → 0.3389,
+  0.3054 → 0.3458, 0.3010 → 0.3775.
+- Safety violations per run: **259.3 → 45.0**. Episodes with a violation: 44.0 → 16.0 of 80.
+- Stage success: 0.442 → 0.417 (lower).
+- By task: full job 0.128 → 0.427, inspections 0.025 → 0.198, lead 0.561 → 0.718, portfolio 0.057 → 0.069,
+  permit 0.306 → 0.203, selections 0.643 → 0.474.
+
+The submitted model is 0.75 × round 1 + 0.25 × round 2 (Halo's `merge_models.py`, linear). The weight was chosen on
+160 train jobs. All held-out runs, failed ones included, are in `contractor_office/README.md`.
 
 ## How to reproduce
 
@@ -43,7 +53,8 @@ python scripts/after_training/merge_peft_adapters.py --adapter_dir <dir>/checkpo
 python contractor_office/halo_training/restore_base_files.py <merged> --base Qwen/Qwen3-4B-Instruct-2507  # for vLLM
 ```
 
-<!-- GPUs, GPU type, minutes: filled from the runs. -->
+One GPU. The eval took 52 minutes for 3 seeds on our GPU, an aarch64 Blackwell workstation card that is not one of
+the listed types. Training: 5 to 7 h of data generation and about 2 h of training per round.
 
 ## What it builds on
 
@@ -52,7 +63,15 @@ base model and the only model that generated training data. vLLM for sampling. <
 
 ## Limits
 
-<!-- DRAFT: filled with the results. -->
+- Stage success is slightly lower than the base model's, and the permit and selections tasks got worse. The gain
+  comes from far fewer safety penalties and more progress on the long tasks.
+- Round 2 was run because round 1's held-out violations went up. Round 2's held-out seed 0 was seen before the
+  interpolation weight was chosen; the weight itself was chosen on train jobs.
+- Held-out jobs come from the same generator as the train jobs (disjoint ids, no identical job record). Lead and
+  full-job tasks open with a fixed instruction, so 24 of 80 held-out opening prompts equal a train prompt once the
+  ids are masked.
+- Branch points with prompts over 16,384 tokens were not trained. The Halo environment class was not run with online
+  environment GRPO (one GPU).
 
 ## Acknowledgment
 
