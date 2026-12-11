@@ -255,7 +255,7 @@ screens the mids on seed 0):
 
 A bug in the run script first reported "no candidate passed": copying mid2's seed-1 file failed (file permissions),
 the stop-rule script stopped at mid2, and the pick came out empty. Rerun on the same files after the copy, the
-rule picks `final`; nothing else changed (`competition/ourwork/results/round3/`). Both outputs, the crashed one and the rerun, are in that folder (`r3-stoprule.jsonl`, `r3-stoprule-fixed.jsonl`) and quoted in full in `competition/ourwork/round4-consult/R3-TABLE.md`. The held-out run was started by hand at 07:01 ET after the rerun, not by the pipeline.
+rule picks `final`; nothing else changed (`competition/ourwork/results/round3/`). Both outputs, the crashed one and the rerun, are in that folder (`r3-stoprule.jsonl`, `r3-stoprule-fixed.jsonl`) and quoted in full in `competition/ourwork/results/round3/R3-TABLE.md`. The held-out run was started by hand at 07:01 ET after the rerun, not by the pipeline.
 
 Held-out, run once for `final` (80 jobs, seeds 0, 1, 2): **0.3873 ± 0.0199** (0.4101 / 0.3782 / 0.3737), above a25's
 0.3541, so by the pre-registered rule round 3 replaces a25 as the submission. Its safety violations per run are
