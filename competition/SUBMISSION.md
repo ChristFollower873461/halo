@@ -38,7 +38,7 @@ top-k 20, 512 tokens per turn; vLLM 0.17.1, bf16, one GPU), base → submitted (
 - The earlier submission a25 (rounds 1 + 2): 0.3541, 45.0 violations per run.
 
 Round 3 was accepted by a stop rule pre-registered before its rollouts, on validation train jobs (J-0001..J-0080),
-then run once on held-out. All held-out runs, including rejected ones, are in `contractor_office/README.md`.
+then run once on held-out. All held-out runs, including rejected ones, are in `contractor_office/README.md`. The pipeline first reported no passing candidate; that was a crash in the stop-rule script (a results file it needed failed to copy), not the rule. Rerun on the same files, round 3's final checkpoint passed every criterion; held-out was then started by hand. Both outputs are in `competition/ourwork/results/round3/`.
 
 ## How to reproduce
 
