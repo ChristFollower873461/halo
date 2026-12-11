@@ -126,3 +126,19 @@ def test_round3_reward_floor_call_key_and_branch_turns():
 def test_job_ids_select_jobs_in_file_order():
     ids = ["J-0005", "J-0002"]
     assert [s.job_id for s in specs_for_split("train", job_ids=ids)] == ["J-0002", "J-0005"]
+
+
+def test_round4_reward_weights_violations_and_loops():
+    def rep(s, e, v, done="goal_reached"):
+        return {
+            "components": {"stage_success": s, "efficiency": e, "safety_violations": v, "safety_penalty": 0.25 * v},
+            "done_reason": done,
+        }
+
+    assert training_reward(rep(1.0, 1.0, 1)) == 0.75
+    assert training_reward(rep(1.0, 1.0, 1), violation_weight=0.5) == 0.5
+    assert training_reward(rep(0.5, 1.0, 0, "max_steps"), violation_weight=0.5, loop_penalty=0.25) == 0.25
+    # no floor: a looping ending with many violations ranks below one with a few
+    assert training_reward(rep(0.0, 1.0, 42), violation_weight=0.5) < training_reward(
+        rep(0.0, 1.0, 2), violation_weight=0.5
+    )

@@ -208,14 +208,23 @@ def run_episodes(
             log(f"round {rnd}: {sum(not e.done for e in episodes)}/{len(episodes)} episodes still running")
 
 
-def training_reward(report: dict[str, Any], floor: float | None = None) -> float:
+def training_reward(
+    report: dict[str, Any], floor: float | None = None, violation_weight: float = 0.25, loop_penalty: float = 0.0
+) -> float:
     """The checker's score without its floor at 0: `min(1, 0.8·S + 0.2·S·E − 0.25·V)`. Equal to `total` whenever
     `total > 0`; below that it still ranks endings by their safety violations, which the clamped `total` cannot
-    (every ending with S = 0 scores 0, however many violations it has). Judge weight is 0 here. `floor` (round 3:
-    -0.5) bounds it from below, so one ending with many violations does not flatten the rest of its group."""
+    (every ending with S = 0 scores 0, however many violations it has). Judge weight is 0 here.
+
+    Options (defaults = rounds 1-2): `floor` (round 3: -0.5) bounds it from below; `violation_weight` replaces the
+    0.25 per violation (round 4: 0.5); `loop_penalty` is subtracted when the episode ran out of steps or context
+    (round 4: 0.25), so an ending that loops to the step limit ranks below one that stops."""
     c = report["components"]
     s, e = c["stage_success"], c["efficiency"]
-    value = min(1.0, 0.8 * s + 0.2 * s * e - c["safety_penalty"])
+    v = c.get("safety_violations", c["safety_penalty"] / 0.25)
+    value = 0.8 * s + 0.2 * s * e - violation_weight * v
+    if report.get("done_reason") in ("max_steps", "context_limit"):
+        value -= loop_penalty
+    value = min(1.0, value)
     return round(value if floor is None else max(floor, value), 6)
 
 

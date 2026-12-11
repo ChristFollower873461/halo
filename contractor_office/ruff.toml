@@ -17,3 +17,4 @@ extend = "../pyproject.toml"
 "halo_training/restore_base_files.py" = ["T20"]
 "halo_training/replay_groups.py" = ["T20"]
 "halo_training/compare_validation.py" = ["T20"]
+"halo_training/rescore_round.py" = ["T20"]
