@@ -51,7 +51,15 @@ def test_every_inspection_step_has_source_and_confidence():
 
 def test_marion_pool_uses_public_marion_phases():
     steps = rules.inspection_sequence("marion", "pool")
-    assert [s.code for s in steps] == ["M-STEEL", "M-UGPLUMB", "M-UGELEC", "M-DECK", "M-BARRIER", "M-FELEC", "M-PFINAL"]
+    assert [s.code for s in steps] == [
+        "M-STEEL",
+        "M-UGPLUMB",
+        "M-UGELEC",
+        "M-DECK",
+        "M-BARRIER",
+        "M-FELEC",
+        "M-PFINAL",
+    ]
     assert all(s.source.startswith("marion_county_fl/residential_in_ground_pool/inspections[") for s in steps)
     assert all(_resolve(s.source) == s.source_text for s in steps)
     assert all(s.confidence == "UNVERIFIED" for s in steps)  # county codes unverified, kept as such
@@ -87,7 +95,9 @@ def test_comment_and_fail_reasons_quote_rules():
 
 def test_clause_extraction_from_compound_unverified_lines():
     _, line = rules.find_line("lake", "pool", "rejection_reasons", "code 81")
-    assert rules.clause(line, "code 81") == "code 81 field disapproval (e.g. drainage line intruding in pool excavation)"
+    assert (
+        rules.clause(line, "code 81") == "code 81 field disapproval (e.g. drainage line intruding in pool excavation)"
+    )
     assert rules.clause(line, "Zoning Clearance expired") == "Zoning Clearance expired (> 30 days)"
     _, line = rules.find_line("alachua", "pool", "rejection_reasons", "Pool barrier")
     assert rules.clause(line, "Pool barrier") == line  # verified single-reason lines stay whole

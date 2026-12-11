@@ -9,6 +9,7 @@ Scans every text file in the repo (data/, code, docs, results; not .git/.venv/ca
 - names from a private blocklist, when CONTRACTOR_SIM_BLOCKLIST points at it (the list is kept outside the repo so the
   public tree never contains the names it guards against; the test is skipped without it).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -71,12 +72,15 @@ def test_no_home_directory_paths():
     assert not hits, hits
 
 
-@pytest.mark.parametrize("sample, phones, emails, homes", [
-    ("call 352-555-0142 or a.b@example.com", 0, 0, 0),
-    ("call (407) 8" + "36-1234", 1, 0, 0),
-    ("x@" + "gmail.com", 0, 1, 0),
-    ("see /Us" + "ers/someone/project", 0, 0, 1),
-])
+@pytest.mark.parametrize(
+    "sample, phones, emails, homes",
+    [
+        ("call 352-555-0142 or a.b@example.com", 0, 0, 0),
+        ("call (407) 8" + "36-1234", 1, 0, 0),
+        ("x@" + "gmail.com", 0, 1, 0),
+        ("see /Us" + "ers/someone/project", 0, 0, 1),
+    ],
+)
 def test_detectors_work(sample, phones, emails, homes):
     assert len(bad_phones(sample)) == phones
     assert len(bad_emails(sample)) == emails

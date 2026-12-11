@@ -5,6 +5,7 @@
 Everything here is synthetic: names, addresses, phones and prices come from the
 deterministic generator in ``contractor_sim.fake`` / ``contractor_sim.jobgen``.
 """
+
 from __future__ import annotations
 
 from enum import Enum
@@ -15,8 +16,22 @@ from pydantic import BaseModel, Field
 TRADES: tuple[str, ...] = ("pool", "reroof", "fence", "screen_enclosure")
 V1_COUNTIES: tuple[str, ...] = ("marion", "alachua", "lake")
 # v2: pool-only counties whose rules come from data/rules/fl_pool_extended.json (compiled from public permit pages)
-EXT_COUNTIES: tuple[str, ...] = ("hillsborough", "orange", "pinellas", "lee", "polk", "brevard", "volusia", "osceola",
-                                 "sarasota", "leon", "st_lucie", "flagler", "pasco", "seminole")
+EXT_COUNTIES: tuple[str, ...] = (
+    "hillsborough",
+    "orange",
+    "pinellas",
+    "lee",
+    "polk",
+    "brevard",
+    "volusia",
+    "osceola",
+    "sarasota",
+    "leon",
+    "st_lucie",
+    "flagler",
+    "pasco",
+    "seminole",
+)
 COUNTIES: tuple[str, ...] = V1_COUNTIES + EXT_COUNTIES
 DIFFICULTIES: tuple[str, ...] = ("easy", "medium", "hard")
 
@@ -103,7 +118,9 @@ class HiddenState(BaseModel):
     change_order: Selection | None = None
     # docs / permit
     doc_status: dict[str, str] = Field(default_factory=dict)  # doc_type -> initial status (default ok)
-    reviewer_flags: dict[str, str] = Field(default_factory=dict)  # doc_type -> reason the reviewer finds (looks ok on inspect)
+    reviewer_flags: dict[str, str] = Field(
+        default_factory=dict
+    )  # doc_type -> reason the reviewer finds (looks ok on inspect)
     hoa_resubmission: bool = False
     portal_wrong_account: bool = False
     # inspections
@@ -147,7 +164,7 @@ class Job(BaseModel):
     hidden: HiddenState
     messages: Messages
     site_visit_slots: list[str] = Field(default_factory=list)  # estimator's open slots, e.g. "2027-01-07 (Thu) 09:00"
-    portfolio: "Portfolio | None" = None
+    portfolio: Portfolio | None = None
     stage_log: list[StageLogEntry] = Field(default_factory=list)
 
     def public_view(self) -> dict:

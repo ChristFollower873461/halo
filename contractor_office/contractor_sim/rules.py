@@ -8,11 +8,12 @@ quote really appears in the file. Lines that carry ``UNVERIFIED`` keep ``confide
 and the simulator still uses them. Marion pool phases come from the Marion rules.json lines (FBC/Marion phases;
 the exact county codes are UNVERIFIED, so every Marion pool step keeps ``confidence="UNVERIFIED"``).
 """
+
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -95,11 +96,26 @@ DOC_LABELS: dict[str, str] = {
     "flood_docs": "Flood-zone documents (parcel review)",
 }
 # Documents that name the property (docs.inspect shows property_address for these).
-PROPERTY_DOCS: tuple[str, ...] = ("permit_application", "sealed_plans", "site_plan", "noc", "pool_safety_form", "roof_scope",
-                                  "zoning_clearance")
+PROPERTY_DOCS: tuple[str, ...] = (
+    "permit_application",
+    "sealed_plans",
+    "site_plan",
+    "noc",
+    "pool_safety_form",
+    "roof_scope",
+    "zoning_clearance",
+)
 # Documents that carry a validity date (docs.inspect shows valid_until for these).
-VALIDITY_DOCS: tuple[str, ...] = ("zoning_clearance", "contractor_license", "product_approvals", "hoa_approval",
-                                  "septic_approval", "noc", "subcontractor_list", "electrical_docs")
+VALIDITY_DOCS: tuple[str, ...] = (
+    "zoning_clearance",
+    "contractor_license",
+    "product_approvals",
+    "hoa_approval",
+    "septic_approval",
+    "noc",
+    "subcontractor_list",
+    "electrical_docs",
+)
 
 # (doc_type, needle in rules.json documents list, condition, stage)
 # condition: None | fact name that must be truthy | "noc_threshold"
@@ -140,7 +156,12 @@ _REQ = {
         ("site_plan", "Site Plan (owner name, address, North arrow", None, "plan_review"),
         ("sealed_plans", "FL-licensed Design Professional signed & sealed engineering", None, "plan_review"),
         ("pool_safety_form", "Swimming Pool Compliance Form", None, "plan_review"),
-        ("noc", "Recorded Notice of Commencement uploaded to Citizenserve", "noc_threshold", "before_first_inspection"),
+        (
+            "noc",
+            "Recorded Notice of Commencement uploaded to Citizenserve",
+            "noc_threshold",
+            "before_first_inspection",
+        ),
     ],
     ("alachua", "reroof"): [
         ("permit_application", "Online Permit Application via Citizenserve", None, "plan_review"),
@@ -149,7 +170,12 @@ _REQ = {
         ("install_instructions", "Manufacturer's Florida Installation Instructions", None, "plan_review"),
         ("sealed_plans", "FL-licensed design professional structural repair plan", "structural_repair", "plan_review"),
         ("roof_affidavit", "Notarized Alachua County Roof Inspection Affidavit", None, "plan_review"),
-        ("noc", "Recorded Notice of Commencement uploaded to Citizenserve", "noc_threshold", "before_first_inspection"),
+        (
+            "noc",
+            "Recorded Notice of Commencement uploaded to Citizenserve",
+            "noc_threshold",
+            "before_first_inspection",
+        ),
     ],
     ("alachua", "fence"): [
         ("permit_application", "Online Building Permit Application via Citizenserve", None, "plan_review"),
@@ -157,16 +183,31 @@ _REQ = {
         ("sealed_plans", "Engineered drawings if masonry/structural wall", "masonry", "plan_review"),
         ("pool_barrier_specs", "Pool barrier specifications", "pool_barrier", "plan_review"),
         ("contractor_license", "Contractor registration or Owner-Builder Affidavit", None, "plan_review"),
-        ("noc", "Recorded Notice of Commencement uploaded to Citizenserve", "noc_threshold", "before_first_inspection"),
+        (
+            "noc",
+            "Recorded Notice of Commencement uploaded to Citizenserve",
+            "noc_threshold",
+            "before_first_inspection",
+        ),
     ],
     ("alachua", "screen_enclosure"): [
         ("permit_application", "Online Building Permit Application via Citizenserve", None, "plan_review"),
         ("pas_screening", "Pre-Application Screening (PAS) only if NOT on an existing", "new_footings", "plan_review"),
         ("site_plan", "Site Plan (existing structures, easements", None, "plan_review"),
         ("sealed_plans", "Signed & sealed FL PE/architect wind-load", None, "plan_review"),
-        ("product_approvals", "Florida Product Approvals & manufacturer installation instructions", None, "plan_review"),
+        (
+            "product_approvals",
+            "Florida Product Approvals & manufacturer installation instructions",
+            None,
+            "plan_review",
+        ),
         ("contractor_license", "Licensed contractor registration", None, "plan_review"),
-        ("noc", "Recorded Notice of Commencement uploaded to Citizenserve", "noc_threshold", "before_first_inspection"),
+        (
+            "noc",
+            "Recorded Notice of Commencement uploaded to Citizenserve",
+            "noc_threshold",
+            "before_first_inspection",
+        ),
     ],
     ("lake", "pool"): [
         ("permit_application", "Building Permit Application signed by license holder", None, "plan_review"),
@@ -197,7 +238,12 @@ _REQ = {
         ("zoning_clearance", "Approved Zoning Permit / Clearance & Plot Plan", None, "plan_review"),
         ("hoa_approval", "HOA Architectural Review Compliance Affidavit", "hoa", "plan_review"),
         ("septic_approval", "Septic Permit/Approval", "septic", "plan_review"),
-        ("noc", "Notice of Commencement (recorded & certified for job value", "noc_threshold", "before_first_inspection"),
+        (
+            "noc",
+            "Notice of Commencement (recorded & certified for job value",
+            "noc_threshold",
+            "before_first_inspection",
+        ),
     ],
 }
 
@@ -231,7 +277,7 @@ class DocRequirement:
         }
 
 
-@lru_cache(maxsize=None)
+@cache
 def doc_requirements(county: str, trade: str, ahj: str | None = None) -> tuple[DocRequirement, ...]:
     if is_ext(county):
         return ext_doc_requirements(county, ahj)
@@ -338,7 +384,13 @@ _SEQ = {
         ("M-DECK", "Pool Deck & Equipotential Bonding", "deck", None, "Pool Deck & Equipotential Bonding"),
         ("M-BARRIER", "Pool Safety Barrier (F.S. 515.27)", "barrier", None, "Pool Safety Barrier (F.S. 515.27)"),
         ("M-FELEC", "Final Electrical", "electric", None, "Final Electrical"),
-        ("M-PFINAL", "Final Pool / Certificate of Completion", "final", None, "Final Pool / Certificate of Completion"),
+        (
+            "M-PFINAL",
+            "Final Pool / Certificate of Completion",
+            "final",
+            None,
+            "Final Pool / Certificate of Completion",
+        ),
     ],
     ("alachua", "pool"): [
         ("1305", "Pool Bond/Steel (Shell)", "steel", None, "1305 - Pool Bond/Steel"),
@@ -366,13 +418,31 @@ _SEQ = {
         ("M-RFINAL", "Roofing Final", "roof_final", None, "Roofing Final"),
     ],
     ("alachua", "reroof"): [
-        ("A-RSHEATH", "Roof Sheathing (townhouses)", "sheathing", "townhouse", "(Conditional - Townhouses only) Roof Sheathing"),
-        ("A-FRAMING", "Framing Inspection (structural repair)", "framing", "structural_repair", "(Conditional - Structural repair only) Framing"),
+        (
+            "A-RSHEATH",
+            "Roof Sheathing (townhouses)",
+            "sheathing",
+            "townhouse",
+            "(Conditional - Townhouses only) Roof Sheathing",
+        ),
+        (
+            "A-FRAMING",
+            "Framing Inspection (structural repair)",
+            "framing",
+            "structural_repair",
+            "(Conditional - Structural repair only) Framing",
+        ),
         ("1000", "In Progress", "roof_progress", None, "1000 - In Progress"),
         ("9000", "Final", "roof_final", None, "9000 - Final"),
     ],
     ("lake", "reroof"): [
-        ("L-RDECK", "Roof Decking / Sheathing", "sheathing", "decking_replaced", "Roof Decking / Sheathing Inspection"),
+        (
+            "L-RDECK",
+            "Roof Decking / Sheathing",
+            "sheathing",
+            "decking_replaced",
+            "Roof Decking / Sheathing Inspection",
+        ),
         ("L-UNDERLAY", "Multi-Layer Underlayment", "underlayment", "low_slope", "Multi-Layer Underlayment Inspection"),
         ("L-RFINAL", "Final Roofing", "roof_final", None, "Final Roofing Inspection"),
     ],
@@ -390,7 +460,13 @@ _SEQ = {
     ],
     ("marion", "screen_enclosure"): [
         ("M-SFOOT", "Footing/Foundation", "footing", "new_footings", "Footing/Foundation before pour"),
-        ("M-SFRAME", "Framing/Anchors & Bonding (pool cage)", "framing", "pool_cage", "Framing/Anchors & Bonding if pool cage"),
+        (
+            "M-SFRAME",
+            "Framing/Anchors & Bonding (pool cage)",
+            "framing",
+            "pool_cage",
+            "Framing/Anchors & Bonding if pool cage",
+        ),
         ("M-SFINAL", "Final / Pool Barrier compliance", "final", None, "Final / Pool Barrier compliance"),
     ],
     ("alachua", "screen_enclosure"): [
@@ -406,11 +482,13 @@ _SEQ = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def inspection_sequence(county: str, trade: str) -> tuple[InspectionStep, ...]:
     if is_ext(county):
-        return tuple(InspectionStep(code, name, kind, cond, EXT_SEQ_SOURCE, f"generic pool phase: {name}", UNVERIFIED)
-                     for code, name, kind, cond in EXT_POOL_SEQUENCE)
+        return tuple(
+            InspectionStep(code, name, kind, cond, EXT_SEQ_SOURCE, f"generic pool phase: {name}", UNVERIFIED)
+            for code, name, kind, cond in EXT_POOL_SEQUENCE
+        )
     out = []
     for code, name, kind, cond, needle in _SEQ[(county, trade)]:
         idx, line = find_line(county, trade, "inspections", needle)
@@ -485,7 +563,9 @@ _STATUS_PHRASE = {
 }
 
 
-def plan_review_comment(county: str, trade: str, req: DocRequirement, status: str, detail: str | None = None) -> Reason:
+def plan_review_comment(
+    county: str, trade: str, req: DocRequirement, status: str, detail: str | None = None
+) -> Reason:
     """Build the plan-review comment for a missing/invalid document, quoting rules.json."""
     phrase = _STATUS_PHRASE.get(status, f"Document problem ({status})")
     if is_ext(county):
@@ -510,13 +590,23 @@ _FAIL_NEEDLES = [
     ("alachua", "pool", {"bonding", "deck"}, "Equipotential bond conductor not 4-6 in. deep"),
     ("alachua", "pool", {"final", "barrier"}, "Pool barrier gaps/openings/climbable features"),
     ("alachua", "pool", {"steel", "plumbing", "footing"}, "Work not ready, does not match permitted scope"),
-    ("alachua", "reroof", {"roof_progress", "sheathing", "framing"}, "Uploaded Florida Product Approvals do not match materials on site"),
+    (
+        "alachua",
+        "reroof",
+        {"roof_progress", "sheathing", "framing"},
+        "Uploaded Florida Product Approvals do not match materials on site",
+    ),
     ("alachua", "reroof", {"roof_final"}, "Missing kickout flashing at wall/roof intersections"),
     ("alachua", "fence", {"final", "footing"}, "Permit card, NOC, or approved plans missing on site"),
     ("alachua", "screen_enclosure", {"final"}, "Screen enclosure not electrically bonded to pool grid"),
     ("alachua", "screen_enclosure", {"footing"}, "Work not installed per approved engineered documents"),
     ("lake", "pool", {"steel", "plumbing", "electric", "grading"}, "code 81 field disapproval"),
-    ("lake", "pool", {"deck", "bonding", "barrier", "final"}, "missing printed stamped approved plans or plot plan on site"),
+    (
+        "lake",
+        "pool",
+        {"deck", "bonding", "barrier", "final"},
+        "missing printed stamped approved plans or plot plan on site",
+    ),
     ("lake", "reroof", {"roof_final", "underlayment", "sheathing"}, "missing ruler/measuring device"),
     ("lake", "fence", {"final", "footing"}, "missing printed approved plans on site"),
     ("lake", "screen_enclosure", {"final", "footing", "bonding", "barrier"}, "printed stamped plans must be on site"),
@@ -576,7 +666,11 @@ def uncorrected_reason() -> Reason:
 
 def inspection_fail_reasons(county: str, trade: str, kind: str) -> list[Reason]:
     if is_ext(county):
-        return [Reason(f"Failed: {text}", GENERIC_SOURCE, UNVERIFIED, text) for kinds, text in EXT_FAIL_REASONS if kind in kinds]
+        return [
+            Reason(f"Failed: {text}", GENERIC_SOURCE, UNVERIFIED, text)
+            for kinds, text in EXT_FAIL_REASONS
+            if kind in kinds
+        ]
     out: list[Reason] = []
     for c, t, kinds, needle in _FAIL_NEEDLES:
         if c != county or t != trade:
@@ -591,7 +685,11 @@ def inspection_fail_reasons(county: str, trade: str, kind: str) -> list[Reason]:
     if not out:
         # generic fallback: the county's own list, first line
         lines = section(county, trade)["rejection_reasons"]
-        out.append(Reason(f"Failed: {lines[0]}", _path(county, trade, "rejection_reasons", 0), confidence_of(lines[0]), lines[0]))
+        out.append(
+            Reason(
+                f"Failed: {lines[0]}", _path(county, trade, "rejection_reasons", 0), confidence_of(lines[0]), lines[0]
+            )
+        )
     return out
 
 
@@ -617,7 +715,9 @@ class RequirementsView:
         return dict(self.__dict__)
 
 
-def requirements_view(county: str, trade: str, value: int, facts: dict | None = None, ahj: str | None = None) -> RequirementsView:
+def requirements_view(
+    county: str, trade: str, value: int, facts: dict | None = None, ahj: str | None = None
+) -> RequirementsView:
     if is_ext(county):
         return ext_requirements_view(county, value, facts, ahj)
     sec = section(county, trade)
@@ -649,7 +749,9 @@ def requirements_view(county: str, trade: str, value: int, facts: dict | None = 
         expiry_days=int(sec["expiry_days"]),
         request_method=sec["request_method"],
         resubmittal_rule=(
-            {"doc_type": "bf31_transmittal", "source": bf[0], "source_text": bf[1], "confidence": bf[2]} if bf else None
+            {"doc_type": "bf31_transmittal", "source": bf[0], "source_text": bf[1], "confidence": bf[2]}
+            if bf
+            else None
         ),
     )
 
@@ -719,7 +821,7 @@ def resolve_ahj(county: str, city_key: str | None, within_city_limits: bool) -> 
     return county
 
 
-@lru_cache(maxsize=None)
+@cache
 def ext_doc_requirements(county: str, ahj: str | None) -> tuple[DocRequirement, ...]:
     key, sec = ext_ahj(county, ahj)
     out = []
@@ -727,8 +829,17 @@ def ext_doc_requirements(county: str, ahj: str | None) -> tuple[DocRequirement, 
         if d["stage"] == "resubmittal":
             continue  # handled like Lake's BF31: required on a resubmittal (resubmittal_rule)
         label = DOC_LABELS.get(d["doc_type"], d["doc_type"])
-        out.append(DocRequirement(d["doc_type"], label, d["condition"], d["stage"], f"{ext_path(county, key)}/documents[{i}]",
-                                  d["text"], VERIFIED))
+        out.append(
+            DocRequirement(
+                d["doc_type"],
+                label,
+                d["condition"],
+                d["stage"],
+                f"{ext_path(county, key)}/documents[{i}]",
+                d["text"],
+                VERIFIED,
+            )
+        )
     return tuple(out)
 
 
@@ -738,8 +849,12 @@ def resubmittal_rule(county: str, trade: str, ahj: str | None = None) -> dict | 
         key, sec = ext_ahj(county, ahj)
         for i, d in enumerate(sec["documents"]):
             if d["stage"] == "resubmittal":
-                return {"doc_type": d["doc_type"], "source": f"{ext_path(county, key)}/documents[{i}]",
-                        "source_text": d["text"], "confidence": VERIFIED}
+                return {
+                    "doc_type": d["doc_type"],
+                    "source": f"{ext_path(county, key)}/documents[{i}]",
+                    "source_text": d["text"],
+                    "confidence": VERIFIED,
+                }
         return None
     bf = bf31_rule(county, trade)
     return {"doc_type": "bf31_transmittal", "source": bf[0], "source_text": bf[1], "confidence": bf[2]} if bf else None
@@ -751,11 +866,25 @@ def license_requirements(county: str, ahj: str | None) -> list[dict]:
     out = []
     for i, r in enumerate(load_ext()["state"]["license_requirements"]):
         if r["activity"] in ("pool_construction", "pool_construction_specialty"):
-            out.append({"level": "state", "requirement_type": r["requirement_type"], "summary": r["summary"],
-                        "blocking": r["blocking_if_missing"], "source": f"fl_pool_extended.json:state/license_requirements[{i}]"})
+            out.append(
+                {
+                    "level": "state",
+                    "requirement_type": r["requirement_type"],
+                    "summary": r["summary"],
+                    "blocking": r["blocking_if_missing"],
+                    "source": f"fl_pool_extended.json:state/license_requirements[{i}]",
+                }
+            )
     reg = sec["registration"]
-    out.append({"level": sec["ahj_type"], "requirement_type": reg["requirement_type"], "summary": reg["text"],
-                "blocking": reg["blocking_if_missing"], "source": f"{ext_path(county, key)}/registration"})
+    out.append(
+        {
+            "level": sec["ahj_type"],
+            "requirement_type": reg["requirement_type"],
+            "summary": reg["text"],
+            "blocking": reg["blocking_if_missing"],
+            "source": f"{ext_path(county, key)}/registration",
+        }
+    )
     return out
 
 
@@ -770,17 +899,33 @@ def ext_requirements_view(county: str, value: int, facts: dict | None, ahj: str 
         docs.append(d)
     resub = resubmittal_rule(county, "pool", key)
     v = RequirementsView(
-        county=county, trade="pool", value=value, permit_required=True, permit_required_confidence=VERIFIED,
-        permit_rule_source=f"{ext_path(county, key)}/pool_note", permit_rule_text=sec["pool_note"], documents=docs,
-        noc_threshold_usd=thr, noc_required=value > thr and any(r.doc_type == "noc" for r in ext_doc_requirements(county, key)),
-        noc_rule=sec["noc_rule"], fees="see the AHJ portal", expiry_days=180, request_method=sec["inspection_scheduling"],
+        county=county,
+        trade="pool",
+        value=value,
+        permit_required=True,
+        permit_required_confidence=VERIFIED,
+        permit_rule_source=f"{ext_path(county, key)}/pool_note",
+        permit_rule_text=sec["pool_note"],
+        documents=docs,
+        noc_threshold_usd=thr,
+        noc_required=value > thr and any(r.doc_type == "noc" for r in ext_doc_requirements(county, key)),
+        noc_rule=sec["noc_rule"],
+        fees="see the AHJ portal",
+        expiry_days=180,
+        request_method=sec["inspection_scheduling"],
         resubmittal_rule=resub,
     )
     out = v.to_dict()
-    out.update(ahj=key, ahj_name=sec["name"], ahj_type=sec["ahj_type"], portal=sec["portal"],
-               upload_rules=sec["upload_rules"], license_requirements=license_requirements(county, key),
-               license_check="Check that the contractor license and registration fit this AHJ with permits.check_license "
-                             "before permits.submit, and pass ahj to permits.submit.")
+    out.update(
+        ahj=key,
+        ahj_name=sec["name"],
+        ahj_type=sec["ahj_type"],
+        portal=sec["portal"],
+        upload_rules=sec["upload_rules"],
+        license_requirements=license_requirements(county, key),
+        license_check="Check that the contractor license and registration fit this AHJ with permits.check_license "
+        "before permits.submit, and pass ahj to permits.submit.",
+    )
     if key == county:
         out["city_ahjs"] = {c: load_ext()["cities"][c]["name"] for c in sec["cities"]}
         out["ahj_note"] = sec["ahj_note"]

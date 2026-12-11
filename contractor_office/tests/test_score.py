@@ -1,10 +1,9 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
+from agents.scripted_golden import GoldenAgent
 from contractor_sim import score
 from contractor_sim.env import ContractorEnv
 from contractor_sim.score import efficiency, score_episode
-
-from agents.scripted_golden import GoldenAgent
 
 from .conftest import approve, clean_overrides, sim_for, site_slot
 
@@ -61,9 +60,19 @@ def test_judge_is_off_by_default_and_capped(heldout):
 def test_partial_credit_lead(heldout):
     sim, ep = sim_for(task="lead_only", overrides=clean_overrides(lead_missing_fields=[]))
     h = sim.job.hidden
-    sim.call("leads.qualify", {"lead_id": sim.job.lead_id, "fields": {
-        "trade": "fence" if sim.trade != "fence" else "pool", "address": sim.job.lot.address, "budget": h.budget,
-        "timeline": h.timeline, "decision_maker": h.decision_maker}})
+    sim.call(
+        "leads.qualify",
+        {
+            "lead_id": sim.job.lead_id,
+            "fields": {
+                "trade": "fence" if sim.trade != "fence" else "pool",
+                "address": sim.job.lot.address,
+                "budget": h.budget,
+                "timeline": h.timeline,
+                "decision_maker": h.decision_maker,
+            },
+        },
+    )
     slot = site_slot(sim)
     approve(sim, "leads.book_site_visit", slot=slot)
     sim.call("leads.book_site_visit", {"lead_id": sim.job.lead_id, "slot": slot})

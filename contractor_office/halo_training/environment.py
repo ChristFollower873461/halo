@@ -21,6 +21,7 @@ Rows: `{"prompt": <initial observation>, "job_id", "task_type", "sim_seed"}` wit
 `dataset_rows()` writes them. Register in the training process with `register()` (Halo's custom-environment
 pattern: agent-docs/training-methods/async-grpo/environments/custom.md).
 """
+
 from __future__ import annotations
 
 import json
@@ -31,16 +32,15 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agents.llm_agent import MAX_TOOL_CONTENT_CHARS, WASTED_TOOL, system_prompt  # noqa: E402
+from contractor_sim.env import ContractorEnv  # noqa: E402
+from contractor_sim.tasks import load_jobs  # noqa: E402
 from halo.environments.episodes.episode_keys import COMPLETED_KEY, LAST_TURN_KEY  # noqa: E402
 from halo.environments.episodes.episode_scoring import EpisodeGrade  # noqa: E402
 from halo.environments.episodes.messages import Message, StepOutcome  # noqa: E402
 from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment  # noqa: E402
 from halo.environments.registry import register_environment  # noqa: E402
 from halo.environments.tools.definitions import NativeTool, NativeToolRegistry, NativeToolResult  # noqa: E402
-
-from agents.llm_agent import MAX_TOOL_CONTENT_CHARS, WASTED_TOOL, system_prompt  # noqa: E402
-from contractor_sim.env import ContractorEnv  # noqa: E402
-from contractor_sim.tasks import load_jobs  # noqa: E402
 from halo_training.episodes import NO_TOOL_CALL_NUDGE  # noqa: E402
 
 ENV_NAME = "contractor_office"
@@ -71,8 +71,15 @@ class ContractorOfficeEnvironment(NativeToolUseEnvironment):
         registry = NativeToolRegistry()
         for spec in tools:
             fn = spec["function"]
-            registry.register(NativeTool(name=fn["name"], description=fn["description"], parameters=[],
-                                         handler=self._handler(fn["name"]), input_schema=fn["parameters"]))
+            registry.register(
+                NativeTool(
+                    name=fn["name"],
+                    description=fn["description"],
+                    parameters=[],
+                    handler=self._handler(fn["name"]),
+                    input_schema=fn["parameters"],
+                )
+            )
         return registry
 
     def _handler(self, name: str):
@@ -103,8 +110,9 @@ class ContractorOfficeEnvironment(NativeToolUseEnvironment):
             return outcome
         outcome.trajectory.info[COMPLETED_KEY] = True
         outcome.trajectory.info["final_response"] = sim.sim.done_reason
-        return StepOutcome(trajectory=outcome.trajectory, reward=outcome.reward, done=True, truncated=False,
-                           info=outcome.info)
+        return StepOutcome(
+            trajectory=outcome.trajectory, reward=outcome.reward, done=True, truncated=False, info=outcome.info
+        )
 
     def _step_single(self, trajectory, action, context=None):
         return self._end_if_sim_done(super()._step_single(trajectory, action, context))
@@ -117,12 +125,14 @@ class ContractorOfficeEnvironment(NativeToolUseEnvironment):
         try:
             obs, _, _ = self._sim(trajectory).step({"name": tc.name, "arguments": tc.arguments or {}})
         except Exception as e:  # as _execute_tool_calls does for a registered tool: a fault is an observation
-            return NativeToolResult(tool_call_id=tc.id, name=tc.name, content=f"Error: {type(e).__name__}",
-                                    success=False)
+            return NativeToolResult(
+                tool_call_id=tc.id, name=tc.name, content=f"Error: {type(e).__name__}", success=False
+            )
         known = not (isinstance(obs.get("result"), dict) and obs["result"].get("error") == "unknown_tool")
         # Not flagged unknown_tool: the sim charged the step, so the turn is a real (bad) action to learn from.
-        return NativeToolResult(tool_call_id=tc.id, name=tc.name, content=self._truncate_observation(json.dumps(obs)),
-                                success=known)
+        return NativeToolResult(
+            tool_call_id=tc.id, name=tc.name, content=self._truncate_observation(json.dumps(obs)), success=known
+        )
 
     def _step_without_tool_calls(self, trajectory, action, ctx):
         """Any turn without a tool call (text, empty, or cut at the token cap) is a wasted step, as in the sim's
@@ -131,8 +141,9 @@ class ContractorOfficeEnvironment(NativeToolUseEnvironment):
         sim.step({"name": WASTED_TOOL, "arguments": {"reason": "no_tool_call", "detail": (action or "")[:300]}})
         if not sim.done and not ctx.get(LAST_TURN_KEY):
             trajectory.add_message(Message.user(NO_TOOL_CALL_NUDGE))
-        return self._end_if_sim_done(StepOutcome(trajectory=trajectory, reward=0.0, done=False, truncated=False,
-                                                 info={}))
+        return self._end_if_sim_done(
+            StepOutcome(trajectory=trajectory, reward=0.0, done=False, truncated=False, info={})
+        )
 
     def _grade_episode(self, trajectory, context=None) -> EpisodeGrade:
         return EpisodeGrade(float(self._sim(trajectory).score()["total"]))
@@ -149,8 +160,9 @@ def dataset_rows(split: str, sim_seed: int = 0) -> list[dict]:
     env = ContractorEnv(split=split)
     for job in load_jobs(split):
         obs = env.reset(seed=sim_seed, task={"job_id": job.id, "task_type": job.task_type})
-        rows.append({"prompt": json.dumps(obs, indent=1), "job_id": job.id, "task_type": job.task_type,
-                     "sim_seed": sim_seed})
+        rows.append(
+            {"prompt": json.dumps(obs, indent=1), "job_id": job.id, "task_type": job.task_type, "sim_seed": sim_seed}
+        )
     return rows
 
 

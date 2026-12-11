@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write tools.json (OpenAI function-calling schemas for every tool).
 
-    python scripts/export_tools.py
+python scripts/export_tools.py
 """
+
 from __future__ import annotations
 
 import sys

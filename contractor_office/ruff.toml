@@ -1,0 +1,16 @@
+# Halo's ruff settings, with the per-file allowances Halo gives its own tests and CLIs applied to this folder.
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+"tests/**" = ["E402", "T20", "E741", "B007", "B023", "SIM117", "PLC0415"]
+"scripts/**" = ["T20", "PLC0415"]
+# CLIs: printing the result is their interface.
+"halo_training/eval_heldout.py" = ["T20"]
+"halo_training/make_offline_grpo_dataset.py" = ["T20"]
+"halo_training/check_token_parity.py" = ["T20"]
+"agents/scripted_*.py" = ["T20"]
+"contractor_sim/demo.py" = ["T20", "PLC0415"]
+# Engine back ends import their heavy optional stacks (vLLM, torch) only when chosen.
+"halo_training/engines.py" = ["PLC0415"]
+# The sim's few function-level imports break import cycles between engine, golden, jobgen and tasks.
+"contractor_sim/*.py" = ["PLC0415"]

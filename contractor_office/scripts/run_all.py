@@ -6,6 +6,7 @@ and print a demo transcript.
     python3 scripts/run_all.py            # everything
     python3 scripts/run_all.py --no-demo
 """
+
 from __future__ import annotations
 
 import argparse

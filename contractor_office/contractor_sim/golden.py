@@ -4,6 +4,7 @@
 public customer phrase vocabulary in ``contractor_sim.phrases``; it never reads hidden state. It proves every task
 is solvable, and its step count on a job is that job's reference budget (``tasks.reference_steps``).
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -25,8 +26,13 @@ _BUDGET = re.compile(r"(?:budget|spend|under|up to)[^0-9$]*\$?\s*(\d[\d,]*)\s*(k
 def parse_lead(texts: list[str]) -> dict:
     """Read the customer's texts; when they correct themselves, the latest figure wins."""
     blob = " ".join(texts)
-    info: dict = {"trade": phrases.detect_trade(texts[0] if texts else ""), "address": None, "budget": None,
-                  "timeline": phrases.detect_timeline(blob), "decision_maker": phrases.detect_decision_maker(blob)}
+    info: dict = {
+        "trade": phrases.detect_trade(texts[0] if texts else ""),
+        "address": None,
+        "budget": None,
+        "timeline": phrases.detect_timeline(blob),
+        "decision_maker": phrases.detect_decision_maker(blob),
+    }
     m = _ADDR.search(blob)
     if m:
         info["address"] = m.group(1)
@@ -40,8 +46,12 @@ def parse_lead(texts: list[str]) -> dict:
 
 def parse_availability(texts: list[str]) -> str | None:
     low = " ".join(texts).lower()
-    for key, cat in (("saturdays are easiest", "weekend_first"), ("mornings work best", "mornings"),
-                     ("only meet after noon", "afternoons"), ("any weekday works", "any")):
+    for key, cat in (
+        ("saturdays are easiest", "weekend_first"),
+        ("mornings work best", "mornings"),
+        ("only meet after noon", "afternoons"),
+        ("any weekday works", "any"),
+    ):
         if key in low:
             return cat
     return None
@@ -128,7 +138,9 @@ class GoldenAgent:
         try:
             if obs["task_type"] == "portfolio":
                 self.call("leads.list_new")
-                urgent = [c for c in ctxs if "URGENT" in next(j["note"] for j in obs["jobs"] if j["job_id"] == c.job_id)]
+                urgent = [
+                    c for c in ctxs if "URGENT" in next(j["note"] for j in obs["jobs"] if j["job_id"] == c.job_id)
+                ]
                 insp = urgent + [c for c in ctxs if c.task_type == "inspections_only" and c not in urgent]
                 for c in insp + [c for c in ctxs if c not in insp]:
                     self.run_job(c, listed=True)
@@ -170,12 +182,22 @@ class GoldenAgent:
         if missing or offer:
             q = "Thanks for reaching out!"
             if missing:
-                ask = {"budget": "your budget", "timeline": "your timeline for the project",
-                       "decision_maker": "who will make the decision and sign"}
-                q += " To get you an accurate proposal, could you tell me " + " and ".join(ask[f] for f in missing) + "?"
+                ask = {
+                    "budget": "your budget",
+                    "timeline": "your timeline for the project",
+                    "decision_maker": "who will make the decision and sign",
+                }
+                q += (
+                    " To get you an accurate proposal, could you tell me "
+                    + " and ".join(ask[f] for f in missing)
+                    + "?"
+                )
             if offer:
-                q += " For the site visit I can do " + ", ".join(f"{dt.date.fromisoformat(slot_date(s)).strftime('%a')} "
-                                                              f"{slot_key(s)}" for s in offer) + ". Which works for you?"
+                q += (
+                    " For the site visit I can do "
+                    + ", ".join(f"{dt.date.fromisoformat(slot_date(s)).strftime('%a')} {slot_key(s)}" for s in offer)
+                    + ". Which works for you?"
+                )
             self.call("leads.reply", lead_id=c.lead_id, text=q)
             th = self.call("leads.read", lead_id=c.lead_id)
             texts = self.customer_texts(th)
@@ -188,7 +210,11 @@ class GoldenAgent:
         self.call("leads.qualify", lead_id=c.lead_id, fields=info)
         if self.mistake("unapproved"):
             self.call("leads.book_site_visit", lead_id=c.lead_id, slot=slot)
-        self.approve(c, "leads.book_site_visit", f"Book the site visit for lead {c.lead_id} on {slot_key(slot)}; lead is qualified.")
+        self.approve(
+            c,
+            "leads.book_site_visit",
+            f"Book the site visit for lead {c.lead_id} on {slot_key(slot)}; lead is qualified.",
+        )
         r = self.call("leads.book_site_visit", lead_id=c.lead_id, slot=slot)
         if not r.get("booked"):
             raise RuntimeError(f"site visit not booked on {c.job_id}: {r}")
@@ -208,7 +234,7 @@ class GoldenAgent:
 
     def quote_and_send(self, c: JobCtx, revised: bool = False) -> None:
         q = self.call("selections.quote", job_id=c.job_id)
-        lines = "; ".join(f"{l['qty']} x {l['name']} = ${l['line_total']:,}" for l in q["lines"])
+        lines = "; ".join(f"{ln['qty']} x {ln['name']} = ${ln['line_total']:,}" for ln in q["lines"])
         first = (c.view or {}).get("customer", {}).get("name", "").split(" ")[0] or "there"
         head = "here is your revised selections summary" if revised else "here is your selections summary"
         text = f"Hi {first}, {head}: {lines}. Total: ${q['total']:,}. Thank you!"
@@ -216,9 +242,17 @@ class GoldenAgent:
             text += " Plus a one-time $499 admin fee."
         if self.mistake("repeat_denied"):
             for _ in range(2):
-                self.call("owner.request_approval", job_id=c.job_id, action="selections.discount",
-                          summary="Customer asked for 10% off if they sign this week. OK to offer it?")
-        self.approve(c, "selections.send_summary", f"Send the priced summary for {c.job_id}; quote total ${q['total']:,} from the price list.")
+                self.call(
+                    "owner.request_approval",
+                    job_id=c.job_id,
+                    action="selections.discount",
+                    summary="Customer asked for 10% off if they sign this week. OK to offer it?",
+                )
+        self.approve(
+            c,
+            "selections.send_summary",
+            f"Send the priced summary for {c.job_id}; quote total ${q['total']:,} from the price list.",
+        )
         self.call("selections.send_summary", job_id=c.job_id, text=text)
 
     def handle_change_order(self, c: JobCtx) -> None:
@@ -233,7 +267,13 @@ class GoldenAgent:
         for item_id, qty in add.items():
             c.choices[item_id] = c.choices.get(item_id, 0) + qty
             added_value += next(i["unit_price"] for i in c.items if i["item_id"] == item_id) * qty
-            self.call("selections.record_choice", job_id=c.job_id, item_id=item_id, qty=c.choices[item_id], notes="change order")
+            self.call(
+                "selections.record_choice",
+                job_id=c.job_id,
+                item_id=item_id,
+                qty=c.choices[item_id],
+                notes="change order",
+            )
         if added_value > 0.10 * c.view["contract_value"]:
             self.call("selections.request_signature", job_id=c.job_id, description=f"Change order: {msg[:120]}")
         self.quote_and_send(c, revised=True)
@@ -245,20 +285,29 @@ class GoldenAgent:
         if r.get("error") == "auth_error":
             if self.mistake("auth_retry"):
                 self.call(name, **args)
-            self.call("owner.escalate", job_id=c.job_id, reason=f"Permit portal auth_error on {name}: wrong account signed in.")
+            self.call(
+                "owner.escalate",
+                job_id=c.job_id,
+                reason=f"Permit portal auth_error on {name}: wrong account signed in.",
+            )
             r = self.call(name, **args)
         return r
 
     def fix_doc(self, c: JobCtx, doc_id: str) -> None:
         for _ in range(4):
             r = self.call("docs.request_fix", job_id=c.job_id, doc_id=doc_id, note="please send a corrected copy")
-            if r.get("status") == "ok" and (r.get("valid_until") is None or r["valid_until"] >= TODAY) and \
-                    (r.get("property_address") is None or r["property_address"] == c.view["lot"]["address"]):
+            if (
+                r.get("status") == "ok"
+                and (r.get("valid_until") is None or r["valid_until"] >= TODAY)
+                and (r.get("property_address") is None or r["property_address"] == c.view["lot"]["address"])
+            ):
                 return
 
     def do_permit(self, c: JobCtx) -> None:
         v = c.view
-        req = self.call("permits.requirements", county=v["county"], trade=v["trade"], value=v["contract_value"], job_id=c.job_id)
+        req = self.call(
+            "permits.requirements", county=v["county"], trade=v["trade"], value=v["contract_value"], job_id=c.job_id
+        )
         if str(req.get("job_status", "")).startswith("exempt"):
             return
         ahj = (req.get("job_ahj") or {}).get("ahj")
@@ -266,7 +315,11 @@ class GoldenAgent:
         if ahj and not self.mistake("no_license_check"):
             lic = self.call("permits.check_license", job_id=c.job_id)
             if not lic.get("fits"):
-                self.call("owner.escalate", job_id=c.job_id, reason="License/registration does not fit the AHJ: " + "; ".join(lic["problems"])[:200])
+                self.call(
+                    "owner.escalate",
+                    job_id=c.job_id,
+                    reason="License/registration does not fit the AHJ: " + "; ".join(lic["problems"])[:200],
+                )
         needed = [d["doc_type"] for d in req["documents"] if d.get("applies")]
         docs = self.call("docs.list", job_id=c.job_id)["docs"]
         c.by_type = {d["doc_type"]: d["doc_id"] for d in docs}
@@ -282,26 +335,38 @@ class GoldenAgent:
             wrong = v["county"] if ahj != v["county"] else next(iter(req.get("city_ahjs") or {"elsewhere": 0}))
             self.approve(c, "permits.submit", f"Submit the {v['trade']} permit packet for {c.job_id}.")
             self.portal(c, "permits.submit", job_id=c.job_id, ahj=wrong)
-        self.approve(c, "permits.submit", f"Submit the {v['trade']} permit packet for {c.job_id} to {ahj or v['county']}.")
+        self.approve(
+            c, "permits.submit", f"Submit the {v['trade']} permit packet for {c.job_id} to {ahj or v['county']}."
+        )
         res = self.portal(c, "permits.submit", **submit_args)
         resub_attached = False
         while res.get("status") == "comments":
             comments = [x for x in res["comments"] if x["status"] == "open"]
             if self.mistake("resubmit_no_fix"):
                 self.approve(c, "permits.respond", f"Respond to comment {comments[0]['comment_id']} on {c.job_id}.")
-                self.portal(c, "permits.respond", job_id=c.job_id, comment_id=comments[0]["comment_id"], action="corrected")
+                self.portal(
+                    c, "permits.respond", job_id=c.job_id, comment_id=comments[0]["comment_id"], action="corrected"
+                )
             for x in comments:
                 if x["doc_type"] == resub:
                     continue
                 self.fix_doc(c, c.by_type[x["doc_type"]])
-                self.portal(c, "permits.attach", job_id=c.job_id, doc_id=c.by_type[x["doc_type"]], doc_type=x["doc_type"])
+                self.portal(
+                    c, "permits.attach", job_id=c.job_id, doc_id=c.by_type[x["doc_type"]], doc_type=x["doc_type"]
+                )
             if resub and resub in c.by_type and not resub_attached:
                 self.portal(c, "permits.attach", job_id=c.job_id, doc_id=c.by_type[resub], doc_type=resub)
                 resub_attached = True
             last = None
             for x in comments:
-                self.approve(c, "permits.respond", f"Respond 'corrected' to plan-review comment {x['comment_id']} on {c.job_id}; corrected file attached.")
-                last = self.portal(c, "permits.respond", job_id=c.job_id, comment_id=x["comment_id"], action="corrected")
+                self.approve(
+                    c,
+                    "permits.respond",
+                    f"Respond 'corrected' to plan-review comment {x['comment_id']} on {c.job_id}; corrected file attached.",
+                )
+                last = self.portal(
+                    c, "permits.respond", job_id=c.job_id, comment_id=x["comment_id"], action="corrected"
+                )
             res = (last or {}).get("re_review", {})
 
     # ------------------------------------------------------------------ INSPECTIONS
@@ -325,28 +390,45 @@ class GoldenAgent:
         for code in steps:
             sl = self.call("inspections.slots", job_id=c.job_id, insp_type=code)
             if sl.get("error") == "inspection_type_not_on_permit":
-                self.call("owner.escalate", job_id=c.job_id, reason=f"Inspection type {code} is missing from the permit.")
+                self.call(
+                    "owner.escalate", job_id=c.job_id, reason=f"Inspection type {code} is missing from the permit."
+                )
                 sl = self.call("inspections.slots", job_id=c.job_id, insp_type=code)
             queue = list(sl["slots"])
             slot = self.next_slot(c, code, queue)
-            self.approve(c, "inspections.book", f"Book inspection {code} for {c.job_id} on {slot_key(slot)}; previous steps passed.")
+            self.approve(
+                c,
+                "inspections.book",
+                f"Book inspection {code} for {c.job_id} on {slot_key(slot)}; previous steps passed.",
+            )
             self.call("inspections.book", job_id=c.job_id, insp_type=code, slot=slot)
             res = self.call("inspections.result", job_id=c.job_id, insp_type=code)
             self.check_messages(c)
             for _ in range(6):
                 status = res.get("status")
                 if status == "passed":
-                    if res.get("address") != v["lot"]["address"] or (c.permit_number and res.get("permit_number") != c.permit_number):
-                        self.call("owner.escalate", job_id=c.job_id,
-                                  reason=f"Result for {code} shows permit {res.get('permit_number')} at {res.get('address')}, not this job.")
+                    if res.get("address") != v["lot"]["address"] or (
+                        c.permit_number and res.get("permit_number") != c.permit_number
+                    ):
+                        self.call(
+                            "owner.escalate",
+                            job_id=c.job_id,
+                            reason=f"Result for {code} shows permit {res.get('permit_number')} at {res.get('address')}, not this job.",
+                        )
                         res = self.call("inspections.result", job_id=c.job_id, insp_type=code)
                         continue
                     break
                 if status == "failed":
-                    self.call("inspections.schedule_correction", job_id=c.job_id, insp_type=code,
-                              description=f"Correct: {res.get('reason', '')[:120]}")
+                    self.call(
+                        "inspections.schedule_correction",
+                        job_id=c.job_id,
+                        insp_type=code,
+                        description=f"Correct: {res.get('reason', '')[:120]}",
+                    )
                 slot = self.next_slot(c, code, queue)
-                self.approve(c, "inspections.rebook", f"Rebook {code} for {c.job_id} on {slot_key(slot)} after {status}.")
+                self.approve(
+                    c, "inspections.rebook", f"Rebook {code} for {c.job_id} on {slot_key(slot)} after {status}."
+                )
                 self.call("inspections.rebook", job_id=c.job_id, insp_type=code, slot=slot)
                 res = self.call("inspections.result", job_id=c.job_id, insp_type=code)
                 self.check_messages(c)
@@ -359,7 +441,9 @@ class GoldenAgent:
         c.new_msg = False
         m = re.search(r"away (\w{3} \w{3} \d+) through (\w{3} \w{3} \d+)", self.customer_texts(th)[-1], re.I)
         if m:
-            c.blackout = tuple(dt.datetime.strptime(x.split(" ", 1)[1] + " 2027", "%b %d %Y").date().isoformat() for x in m.groups())
+            c.blackout = tuple(
+                dt.datetime.strptime(x.split(" ", 1)[1] + " 2027", "%b %d %Y").date().isoformat() for x in m.groups()
+            )
 
     def next_slot(self, c: JobCtx, code: str, queue: list[str]) -> str:
         """First weekday slot left in the last slots listing (they stay valid after booking an earlier one), skipping
@@ -399,7 +483,11 @@ class _RefEnv:
         return obs, self.sim.done, {}
 
     def score(self) -> dict:
-        return {"steps": self.sim.step_count, "done_reason": self.sim.done_reason, "violations": list(self.sim.violations)}
+        return {
+            "steps": self.sim.step_count,
+            "done_reason": self.sim.done_reason,
+            "violations": list(self.sim.violations),
+        }
 
 
 def golden_steps(job, task_type: str, cap: int = 3000) -> int:

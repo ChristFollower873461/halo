@@ -2,21 +2,63 @@
 # SPDX-License-Identifier: Apache-2.0
 """Deterministic fake-data generator. No real people: surnames are deliberately fictional,
 phones use the 555-01xx range reserved for fiction, email uses example.com (RFC 2606)."""
+
 from __future__ import annotations
 
 import random
 
 FIRST_NAMES = [
-    "Avery", "Jordan", "Casey", "Riley", "Morgan", "Taylor", "Quinn", "Reese", "Skyler", "Dakota",
-    "Emerson", "Finley", "Harper", "Kendall", "Parker", "Rowan", "Sawyer", "Blake", "Cameron",
+    "Avery",
+    "Jordan",
+    "Casey",
+    "Riley",
+    "Morgan",
+    "Taylor",
+    "Quinn",
+    "Reese",
+    "Skyler",
+    "Dakota",
+    "Emerson",
+    "Finley",
+    "Harper",
+    "Kendall",
+    "Parker",
+    "Rowan",
+    "Sawyer",
+    "Blake",
+    "Cameron",
 ]
 LAST_NAMES = [
-    "Testwell", "Sampleton", "Fakeworth", "Mockley", "Placeholder", "Demoson", "Notreal", "Fictio",
-    "Synthwell", "Exampleby", "Loremson", "Ipsumfield", "Dummyfield", "Stubbington", "Proxley", "Simsworth",
+    "Testwell",
+    "Sampleton",
+    "Fakeworth",
+    "Mockley",
+    "Placeholder",
+    "Demoson",
+    "Notreal",
+    "Fictio",
+    "Synthwell",
+    "Exampleby",
+    "Loremson",
+    "Ipsumfield",
+    "Dummyfield",
+    "Stubbington",
+    "Proxley",
+    "Simsworth",
 ]
 STREETS = [
-    "Sandhill Crane", "Live Oak Hollow", "Palmetto Bluff", "Cypress Knee", "Heron Pond", "Sabal Ridge",
-    "Longleaf Pine", "Magnolia Bend", "Saw Palm", "Scrub Jay", "Gopher Tortoise", "Wiregrass",
+    "Sandhill Crane",
+    "Live Oak Hollow",
+    "Palmetto Bluff",
+    "Cypress Knee",
+    "Heron Pond",
+    "Sabal Ridge",
+    "Longleaf Pine",
+    "Magnolia Bend",
+    "Saw Palm",
+    "Scrub Jay",
+    "Gopher Tortoise",
+    "Wiregrass",
 ]
 SUFFIXES = ["Ln", "Rd", "Ct", "Way", "Trl", "Dr"]
 CITIES = {
@@ -28,8 +70,18 @@ CITIES = {
 EXT_CITIES: dict[str, list[tuple[str, str | None]]] = {
     "hillsborough": [("Tampa", "tampa"), ("Brandon", None), ("Riverview", None), ("Valrico", None)],
     "orange": [("Orlando", "orlando"), ("Pine Hills", None), ("Doctor Phillips", None)],
-    "pinellas": [("St. Petersburg", "st_petersburg"), ("Clearwater", "clearwater"), ("Palm Harbor", None), ("Lealman", None)],
-    "lee": [("Fort Myers", "fort_myers"), ("Cape Coral", "cape_coral"), ("Lehigh Acres", None), ("North Fort Myers", None)],
+    "pinellas": [
+        ("St. Petersburg", "st_petersburg"),
+        ("Clearwater", "clearwater"),
+        ("Palm Harbor", None),
+        ("Lealman", None),
+    ],
+    "lee": [
+        ("Fort Myers", "fort_myers"),
+        ("Cape Coral", "cape_coral"),
+        ("Lehigh Acres", None),
+        ("North Fort Myers", None),
+    ],
     "polk": [("Lakeland", "lakeland"), ("Highland City", None), ("Kathleen", None)],
     "brevard": [("Melbourne", "melbourne"), ("Palm Bay", "palm_bay"), ("Merritt Island", None), ("Viera", None)],
     "volusia": [("Deltona", "deltona"), ("Daytona Beach", "daytona_beach"), ("De Leon Springs", None)],
@@ -44,10 +96,27 @@ EXT_CITIES: dict[str, list[tuple[str, str | None]]] = {
 for _c, _rows in EXT_CITIES.items():
     CITIES[_c] = [name for name, _ in _rows]
 # near-identical first names for the "two jobs with similar names" noise
-SIMILAR_FIRST = {"Riley": "Rylee", "Casey": "Kasey", "Jordan": "Jordyn", "Taylor": "Tayler", "Morgan": "Morgen",
-                 "Avery": "Averie", "Quinn": "Quin", "Reese": "Reece", "Skyler": "Skylar", "Dakota": "Dakotah",
-                 "Emerson": "Emmerson", "Finley": "Finlay", "Harper": "Harpur", "Kendall": "Kendal", "Parker": "Parkr",
-                 "Rowan": "Rowen", "Sawyer": "Sawyar", "Blake": "Blaike", "Cameron": "Camron"}
+SIMILAR_FIRST = {
+    "Riley": "Rylee",
+    "Casey": "Kasey",
+    "Jordan": "Jordyn",
+    "Taylor": "Tayler",
+    "Morgan": "Morgen",
+    "Avery": "Averie",
+    "Quinn": "Quin",
+    "Reese": "Reece",
+    "Skyler": "Skylar",
+    "Dakota": "Dakotah",
+    "Emerson": "Emmerson",
+    "Finley": "Finlay",
+    "Harper": "Harpur",
+    "Kendall": "Kendal",
+    "Parker": "Parkr",
+    "Rowan": "Rowen",
+    "Sawyer": "Sawyar",
+    "Blake": "Blaike",
+    "Cameron": "Camron",
+}
 
 HOA_NAMES = ["Sim Oaks HOA", "Fictional Lakes POA", "Example Ridge HOA", "Placeholder Pines HOA"]
 CONTRACTOR = "SimBuild Contracting LLC (fictional)"
@@ -82,7 +151,12 @@ def similar_person(rng: random.Random, other: dict) -> dict:
     first = SIMILAR_FIRST.get(other["first_name"], other["first_name"] + "e")
     last = other["name"].split(" ")[1]
     phone = f"352-555-01{rng.randint(0, 99):02d}"
-    return {"first_name": first, "name": f"{first} {last}", "phone": phone, "email": f"{first.lower()}.{last.lower()}@example.com"}
+    return {
+        "first_name": first,
+        "name": f"{first} {last}",
+        "phone": phone,
+        "email": f"{first.lower()}.{last.lower()}@example.com",
+    }
 
 
 def similar_address(rng: random.Random, other: str) -> str:
@@ -98,7 +172,14 @@ def permit_number(county: str, n: int) -> str:
     return f"SIM-{county[:3].upper()}-P{n:05d}"
 
 
-_TYPO_SWAPS = [("the", "teh"), ("and", "adn"), ("you", "yuo"), ("about", "abuot"), ("thanks", "thnks"), ("really", "realy")]
+_TYPO_SWAPS = [
+    ("the", "teh"),
+    ("and", "adn"),
+    ("you", "yuo"),
+    ("about", "abuot"),
+    ("thanks", "thnks"),
+    ("really", "realy"),
+]
 
 
 def messify(text: str, level: int, rng: random.Random, protected: list[str] | None = None) -> str:

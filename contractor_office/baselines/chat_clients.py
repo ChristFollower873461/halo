@@ -6,6 +6,7 @@ This is the only package in the repo that talks to the network, and only to the 
 (default: a local Ollama at http://localhost:11434). The simulator, agents and scripts packages stay free
 of network imports (``tests/test_env_and_adapters.py::test_no_network_imports``).
 """
+
 from __future__ import annotations
 
 import json
@@ -39,8 +40,14 @@ class OpenAIChatClient:
         self.model, self.base, self.temperature, self.seed = model, base.rstrip("/"), temperature, seed
 
     def __call__(self, messages: list[dict], tools: list[dict], timeout: float) -> dict:
-        body = {"model": self.model, "messages": _strip_for_wire(messages), "tools": tools,
-                "temperature": self.temperature, "seed": self.seed, "stream": False}
+        body = {
+            "model": self.model,
+            "messages": _strip_for_wire(messages),
+            "tools": tools,
+            "temperature": self.temperature,
+            "seed": self.seed,
+            "stream": False,
+        }
         r = _post(self.base + "/v1/chat/completions", body, timeout)
         if "choices" not in r or not r["choices"]:
             raise RuntimeError(f"no choices in reply: {str(r)[:300]}")
@@ -53,8 +60,16 @@ def ollama_to_openai(msg: dict) -> dict:
     for i, c in enumerate(msg.get("tool_calls") or []):
         f = c.get("function", {})
         args = f.get("arguments", {})
-        calls.append({"id": c.get("id") or f"call_{i}", "type": "function",
-                      "function": {"name": f.get("name", ""), "arguments": args if isinstance(args, str) else json.dumps(args)}})
+        calls.append(
+            {
+                "id": c.get("id") or f"call_{i}",
+                "type": "function",
+                "function": {
+                    "name": f.get("name", ""),
+                    "arguments": args if isinstance(args, str) else json.dumps(args),
+                },
+            }
+        )
     out = {"role": "assistant", "content": msg.get("content") or "", "reasoning": msg.get("thinking") or ""}
     if calls:
         out["tool_calls"] = calls
@@ -92,16 +107,28 @@ class OllamaNativeClient:
         self.model, self.base, self.temperature, self.seed = model, base.rstrip("/"), temperature, seed
 
     def __call__(self, messages: list[dict], tools: list[dict], timeout: float) -> dict:
-        body = {"model": self.model, "messages": openai_to_ollama(messages), "tools": tools, "stream": False,
-                "options": {"temperature": self.temperature, "seed": self.seed}}
+        body = {
+            "model": self.model,
+            "messages": openai_to_ollama(messages),
+            "tools": tools,
+            "stream": False,
+            "options": {"temperature": self.temperature, "seed": self.seed},
+        }
         r = _post(self.base + "/api/chat", body, timeout)
         if "message" not in r:
             raise RuntimeError(f"no message in reply: {str(r)[:300]}")
         return ollama_to_openai(r["message"])
 
 
-def pick_client(model: str, probe_messages: list[dict], tools: list[dict], base: str = DEFAULT_BASE,
-                temperature: float = 0.2, seed: int = 1, timeout: float = 600.0):
+def pick_client(
+    model: str,
+    probe_messages: list[dict],
+    tools: list[dict],
+    base: str = DEFAULT_BASE,
+    temperature: float = 0.2,
+    seed: int = 1,
+    timeout: float = 600.0,
+):
     """Try /v1 first; if it errors or returns no tool call on the probe, try /api/chat. Returns (client, log)."""
     log = []
     for cls in (OpenAIChatClient, OllamaNativeClient):

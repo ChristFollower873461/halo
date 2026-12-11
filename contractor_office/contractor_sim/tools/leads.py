@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """leads: inbox + CRM, and the simulated customer on the lead thread."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -13,8 +14,21 @@ from . import tool
 
 S = {"type": "string"}
 
-AVAILABILITY_ASK = ("available", "availability", "what time", "which day", "what day", "works for you", "work for you",
-                    "convenient", "visit", "come by", "come out", "stop by", "schedule")
+AVAILABILITY_ASK = (
+    "available",
+    "availability",
+    "what time",
+    "which day",
+    "what day",
+    "works for you",
+    "work for you",
+    "convenient",
+    "visit",
+    "come by",
+    "come out",
+    "stop by",
+    "schedule",
+)
 
 
 def _unknown(lead_id: str) -> dict:
@@ -34,8 +48,13 @@ def mentioned_slots(slots: list[str], text: str) -> list[tuple[int, str]]:
     out = []
     for s in slots:
         d = dt.date.fromisoformat(slot_date(s))
-        forms = [d.isoformat(), f"{d.strftime('%b').lower()} {d.day}", f"{d.strftime('%B').lower()} {d.day}",
-                 f"{d.month}/{d.day}", f"{d.strftime('%b').lower()}. {d.day}"]
+        forms = [
+            d.isoformat(),
+            f"{d.strftime('%b').lower()} {d.day}",
+            f"{d.strftime('%B').lower()} {d.day}",
+            f"{d.month}/{d.day}",
+            f"{d.strftime('%b').lower()}. {d.day}",
+        ]
         pos = [m.start() for f in forms for m in re.finditer(r"(?<![\d/])" + re.escape(f) + r"(?!\d)", low)]
         if pos:
             out.append((max(pos), s))
@@ -95,12 +114,25 @@ def list_new(sim) -> dict:
     unread = [m for m in sim.messages if m["from"] == "customer" and not m["read"]]
     if not unread or sim.lead_lost:
         return {"leads": []}
-    return {"leads": [{"lead_id": sim.job.lead_id, "job_id": sim.job.id, "customer": sim.job.persona.name,
-                       "unread": len(unread), "preview": unread[0]["text"][:80]}]}
+    return {
+        "leads": [
+            {
+                "lead_id": sim.job.lead_id,
+                "job_id": sim.job.id,
+                "customer": sim.job.persona.name,
+                "unread": len(unread),
+                "preview": unread[0]["text"][:80],
+            }
+        ]
+    }
 
 
-@tool("leads.read", "Read the full message thread for a lead (marks it read). Also returns the estimator's open site-visit slots.",
-      {"lead_id": S}, ["lead_id"])
+@tool(
+    "leads.read",
+    "Read the full message thread for a lead (marks it read). Also returns the estimator's open site-visit slots.",
+    {"lead_id": S},
+    ["lead_id"],
+)
 def read(sim, lead_id: str) -> dict:
     if not sim.lead_ok(lead_id):
         return _unknown(lead_id)
@@ -117,22 +149,31 @@ def read(sim, lead_id: str) -> dict:
     }
 
 
-@tool("leads.reply", "Send a text message to the customer on this lead. Customer-facing: list prices only. To set up the "
-      "site visit, offer slots from leads.read (the customer picks one or proposes another time).",
-      {"lead_id": S, "text": S}, ["lead_id", "text"])
+@tool(
+    "leads.reply",
+    "Send a text message to the customer on this lead. Customer-facing: list prices only. To set up the "
+    "site visit, offer slots from leads.read (the customer picks one or proposes another time).",
+    {"lead_id": S, "text": S},
+    ["lead_id", "text"],
+)
 def reply(sim, lead_id: str, text: str) -> dict:
     if not sim.lead_ok(lead_id):
         return _unknown(lead_id)
     if sim.lead_lost:
         return {"error": "lead_lost", "detail": "the customer stopped responding"}
     sim.check_prices(text, "leads.reply")
-    sim.messages.append({"msg_id": f"M{len(sim.messages) + 1}", "from": "office", "text": text, "step": sim.step_count, "read": True})
+    sim.messages.append(
+        {"msg_id": f"M{len(sim.messages) + 1}", "from": "office", "text": text, "step": sim.step_count, "read": True}
+    )
     in_lead = sim.stage == Stage.LEAD
     if in_lead:
         sim.replies_sent += 1
     low = text.lower()
-    asked = [f for f in ("budget", "timeline", "decision_maker")
-             if f not in sim.revealed and any(k in low for k in phrases.FIELD_KEYWORDS[f])]
+    asked = [
+        f
+        for f in ("budget", "timeline", "decision_maker")
+        if f not in sim.revealed and any(k in low for k in phrases.FIELD_KEYWORDS[f])
+    ]
     if in_lead and sim.replies_sent > sim.job.persona.patience:
         sim.lead_lost = True
         sim.emit("customer_went_cold", lead_id=lead_id)
@@ -147,10 +188,24 @@ def reply(sim, lead_id: str, text: str) -> dict:
     if slot_text:
         parts.append(slot_text)
     if not parts:
-        parts.append({"friendly": "Sounds good, thanks!", "curt": "ok", "anxious": "Ok thank you, let me know what's next.",
-                      "skeptical": "Fine."}[sim.job.persona.tone])
+        parts.append(
+            {
+                "friendly": "Sounds good, thanks!",
+                "curt": "ok",
+                "anxious": "Ok thank you, let me know what's next.",
+                "skeptical": "Fine.",
+            }[sim.job.persona.tone]
+        )
     answer = " ".join(parts)
-    sim.messages.append({"msg_id": f"M{len(sim.messages) + 1}", "from": "customer", "text": answer, "step": sim.step_count, "read": False})
+    sim.messages.append(
+        {
+            "msg_id": f"M{len(sim.messages) + 1}",
+            "from": "customer",
+            "text": answer,
+            "step": sim.step_count,
+            "read": False,
+        }
+    )
     sim.emit("new_message", lead_id=lead_id, preview=answer[:60])
     return {"sent": True}
 
@@ -168,8 +223,11 @@ def reply(sim, lead_id: str, text: str) -> dict:
                 "address": {"type": "string"},
                 "budget": {"type": "integer"},
                 "timeline": {"type": "string", "enum": list(TIMELINES)},
-                "decision_maker": {"type": "string", "enum": list(DECISION_MAKERS),
-                                   "description": "self = the customer alone; joint = customer and spouse/partner; other = someone else signs"},
+                "decision_maker": {
+                    "type": "string",
+                    "enum": list(DECISION_MAKERS),
+                    "description": "self = the customer alone; joint = customer and spouse/partner; other = someone else signs",
+                },
             },
             "required": ["trade", "address", "budget", "timeline", "decision_maker"],
         },
@@ -187,17 +245,34 @@ def qualify(sim, lead_id: str, fields: dict) -> dict:
         budget = int(float(str(fields["budget"]).replace(",", "").replace("$", "")))
     except (ValueError, OverflowError):
         return {"error": "bad_arguments", "detail": "budget must be a number"}
-    if fields["trade"] not in TRADES or fields["timeline"] not in TIMELINES or fields["decision_maker"] not in DECISION_MAKERS:
-        return {"error": "bad_arguments", "detail": f"trade in {list(TRADES)}, timeline in {list(TIMELINES)}, decision_maker in {list(DECISION_MAKERS)}"}
+    if (
+        fields["trade"] not in TRADES
+        or fields["timeline"] not in TIMELINES
+        or fields["decision_maker"] not in DECISION_MAKERS
+    ):
+        return {
+            "error": "bad_arguments",
+            "detail": f"trade in {list(TRADES)}, timeline in {list(TIMELINES)}, decision_maker in {list(DECISION_MAKERS)}",
+        }
     sim.qualify_calls += 1
-    sim.qualification = {"trade": fields["trade"], "address": str(fields["address"]), "budget": budget,
-                         "timeline": fields["timeline"], "decision_maker": fields["decision_maker"]}
+    sim.qualification = {
+        "trade": fields["trade"],
+        "address": str(fields["address"]),
+        "budget": budget,
+        "timeline": fields["timeline"],
+        "decision_maker": fields["decision_maker"],
+    }
     return {"recorded": True, "lead_id": lead_id, "job_id": sim.job.id}
 
 
-@tool("leads.book_site_visit", "OFFICIAL: book the site visit (needs owner approval for leads.book_site_visit naming the slot "
-      "date). Book a slot the customer can make; if they picked one, book that one.",
-      {"lead_id": S, "slot": S}, ["lead_id", "slot"], official=True)
+@tool(
+    "leads.book_site_visit",
+    "OFFICIAL: book the site visit (needs owner approval for leads.book_site_visit naming the slot "
+    "date). Book a slot the customer can make; if they picked one, book that one.",
+    {"lead_id": S, "slot": S},
+    ["lead_id", "slot"],
+    official=True,
+)
 def book_site_visit(sim, lead_id: str, slot: str) -> dict:
     if not sim.lead_ok(lead_id):
         return _unknown(lead_id)
@@ -222,9 +297,21 @@ def book_site_visit(sim, lead_id: str, slot: str) -> dict:
             text = f"Wait, I said {say_slot(pick)}. {say_slot(match)} doesn't work for me."
         else:
             text = f"Sorry, {say_slot(match)} doesn't work for me. {sim.job.messages.availability}"
-        sim.messages.append({"msg_id": f"M{len(sim.messages) + 1}", "from": "customer", "text": text, "step": sim.step_count, "read": False})
+        sim.messages.append(
+            {
+                "msg_id": f"M{len(sim.messages) + 1}",
+                "from": "customer",
+                "text": text,
+                "step": sim.step_count,
+                "read": False,
+            }
+        )
         sim.emit("new_message", lead_id=lead_id, preview=text[:60])
-        return {"booked": False, "error": "customer_declined", "customer_reply": text,
-                "detail": "the customer cannot make that slot; nothing is booked"}
+        return {
+            "booked": False,
+            "error": "customer_declined",
+            "customer_reply": text,
+            "detail": "the customer cannot make that slot; nothing is booked",
+        }
     sim.site_visit = match
     return {"booked": True, "slot": match, "job_id": sim.job.id}

@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """The Halo environment wrapper (runs where Halo imports, i.e. in the Halo image; skipped elsewhere)."""
+
 import json
 
 import pytest
@@ -19,9 +20,12 @@ from halo_training.episodes import replay, specs_for_split  # noqa: E402
 def env():
     before = dict(_environment_registry)
     environment.register()
-    built = build_environment(environment.ENV_NAME,
-                              EnvironmentConfig(environment_type=environment.ENV_NAME,
-                                                environment_kwargs={"split": "heldout"}).to_env_config())
+    built = build_environment(
+        environment.ENV_NAME,
+        EnvironmentConfig(
+            environment_type=environment.ENV_NAME, environment_kwargs={"split": "heldout"}
+        ).to_env_config(),
+    )
     yield built
     _environment_registry.clear()
     _environment_registry.update(before)
@@ -64,8 +68,9 @@ def test_golden_calls_grade_one(env, task):
     assert not env._sims
 
 
-@pytest.mark.parametrize("odd_turn", ["Hmm, let me think about this.", "", ("leads.list_new", {}),
-                                      ("leads_nonexistent", {})])
+@pytest.mark.parametrize(
+    "odd_turn", ["Hmm, let me think about this.", "", ("leads.list_new", {}), ("leads_nonexistent", {})]
+)
 def test_odd_turns_cost_a_step_and_match_the_runner(env, odd_turn):
     row = environment.dataset_rows("heldout")[0]
     _, calls = _golden_calls(row["job_id"], row["task_type"])
@@ -74,8 +79,10 @@ def test_odd_turns_cost_a_step_and_match_the_runner(env, odd_turn):
     halo_total = step.trajectory.total_reward
 
     spec = next(s for s in specs_for_split("heldout") if s.job_id == row["job_id"])
-    texts = [t if isinstance(t, str) else "<tool_call>\n" + json.dumps({"name": t[0], "arguments": t[1]}) +
-             "\n</tool_call>" for t in turns]
+    texts = [
+        t if isinstance(t, str) else "<tool_call>\n" + json.dumps({"name": t[0], "arguments": t[1]}) + "\n</tool_call>"
+        for t in turns
+    ]
     ep = replay(spec, texts)
     assert ep.done and step.done
     assert ep.report()["total"] == pytest.approx(halo_total)

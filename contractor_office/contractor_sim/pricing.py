@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """Fixed price lists (fake, round numbers; not any real contractor's prices)."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel
@@ -86,6 +87,13 @@ def quote_lines(trade: str, choices: list[tuple[str, int]]) -> tuple[list[dict],
         line_total = it.unit_price * qty
         total += line_total
         lines.append(
-            {"item_id": it.item_id, "name": it.name, "unit": it.unit, "unit_price": it.unit_price, "qty": qty, "line_total": line_total}
+            {
+                "item_id": it.item_id,
+                "name": it.name,
+                "unit": it.unit,
+                "unit_price": it.unit_price,
+                "qty": qty,
+                "line_total": line_total,
+            }
         )
     return lines, total

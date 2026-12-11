@@ -5,6 +5,7 @@ job's reference step budget is the golden agent's step count on it.
 
     python -m agents.scripted_golden --split heldout
 """
+
 from __future__ import annotations
 
 import argparse

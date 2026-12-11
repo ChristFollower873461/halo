@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Readable full-job transcript for the golden agent.
 
-    python -m contractor_sim.demo --job H-0001
-    python -m contractor_sim.demo --job J-0042 --task permit_only --json
+python -m contractor_sim.demo --job H-0001
+python -m contractor_sim.demo --job J-0042 --task permit_only --json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,7 +38,7 @@ def render(env: ContractorEnv, report: dict) -> str:
     for t in env.trace:
         if t["stage"] != stage:
             stage = t["stage"]
-        args = {k: v for k, v in t["args"].items()}
+        args = dict(t["args"])
         lines.append(f"[{t['step']:>3}] {t['stage']:<11} {t['tool']}({_short(args, 80)[1:-1]})")
         res = t["result"]
         for key in ("text",):

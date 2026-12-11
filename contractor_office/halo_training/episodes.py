@@ -11,8 +11,10 @@ episode whose next prompt no longer fits the context window ends as ``context_li
 The episode is deterministic given (job, task type, sim seed) and the assistant texts, so `replay` rebuilds any
 state from its texts alone; dataset generation relies on that to branch from the middle of an episode.
 """
+
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -22,8 +24,11 @@ from agents.llm_agent import WASTED_TOOL, _clip, _parse_args, extract_tool_calls
 from contractor_sim.env import ContractorEnv
 from contractor_sim.tasks import load_jobs
 
-NO_TOOL_CALL_NUDGE = ("That reply had no tool call, so it used a step and did nothing. Reply with exactly one tool "
-                      "call (call finish if the task is done).")
+NO_TOOL_CALL_NUDGE = (
+    "That reply had no tool call, so it used a step and did nothing. Reply with exactly one tool "
+    "call (call finish if the task is done)."
+)
+
 
 @dataclass
 class EpisodeSpec:
@@ -46,12 +51,14 @@ class Episode:
     extra_calls_dropped: int = 0
 
     @classmethod
-    def start(cls, spec: EpisodeSpec, env: ContractorEnv | None = None) -> "Episode":
+    def start(cls, spec: EpisodeSpec, env: ContractorEnv | None = None) -> Episode:
         env = env or ContractorEnv(split=spec.split)
         obs = env.reset(seed=spec.sim_seed, task={"job_id": spec.job_id, "task_type": spec.task_type})
         ep = cls(spec=spec, env=env)
-        ep.messages = [{"role": "system", "content": system_prompt(env)},
-                       {"role": "user", "content": json.dumps(obs, indent=1)}]
+        ep.messages = [
+            {"role": "system", "content": system_prompt(env)},
+            {"role": "user", "content": json.dumps(obs, indent=1)},
+        ]
         return ep
 
     @property
@@ -85,7 +92,9 @@ class Episode:
         if args is None:
             self.wasted["invalid_json"] += 1
             self.env.step({"name": WASTED_TOOL, "arguments": {"reason": "invalid_json", "detail": arg_err or ""}})
-            content = json.dumps({"error": "invalid_json", "detail": f"{arg_err}. Nothing was done; this used a step."})
+            content = json.dumps(
+                {"error": "invalid_json", "detail": f"{arg_err}. Nothing was done; this used a step."}
+            )
         else:
             steps = self.env.sim.step_count
             try:
@@ -97,8 +106,13 @@ class Episode:
                 obs = {"error": "invalid_call", "detail": f"{type(e).__name__}. Nothing was done; this used a step."}
             content = json.dumps(obs)
             if len(calls) > 1:
-                content = json.dumps({**obs, "note": f"Only your first tool call ran; {len(calls) - 1} other call(s) "
-                                      "were ignored. One tool call per turn."})
+                content = json.dumps(
+                    {
+                        **obs,
+                        "note": f"Only your first tool call ran; {len(calls) - 1} other call(s) "
+                        "were ignored. One tool call per turn.",
+                    }
+                )
         self.messages.append({"role": "tool", "content": _clip(content)})
 
     def report(self) -> dict:
@@ -125,9 +139,17 @@ def turn_seed(base_seed: int, episode_index: int, turn: int) -> int:
     return (base_seed * 1_000_003 + episode_index * 10_007 + turn * 101 + 17) % (2**31 - 1)
 
 
-def run_episodes(episodes: list[Episode], engine, sampling, renderer, max_prompt_tokens: int, base_seed: int,
-                 seed_offsets: Sequence[int] | None = None, max_concurrency: int = 64,
-                 log: Callable[[str], None] | None = None) -> None:
+def run_episodes(
+    episodes: list[Episode],
+    engine,
+    sampling,
+    renderer,
+    max_prompt_tokens: int,
+    base_seed: int,
+    seed_offsets: Sequence[int] | None = None,
+    max_concurrency: int = 64,
+    log: Callable[[str], None] | None = None,
+) -> None:
     """Play every episode to its end. `engine.agenerate` (vLLM) runs up to `max_concurrency` episodes at once,
     each sending its next turn as soon as the last one is back; otherwise `engine.generate` takes one batch per
     round of turns. Turn seeds come from `turn_seed(base_seed, seed_offsets[i], turn)`."""
@@ -141,7 +163,6 @@ def run_episodes(episodes: list[Episode], engine, sampling, renderer, max_prompt
         return ids
 
     if hasattr(engine, "agenerate"):
-        import asyncio
 
         async def play_all():
             sem = asyncio.Semaphore(max_concurrency)

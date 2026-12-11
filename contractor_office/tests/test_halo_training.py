@@ -1,13 +1,22 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """The text-driven episode runner used for training data and evaluation (no model, no GPU)."""
+
 import json
 
 from agents.scripted_golden import GoldenAgent
 from contractor_sim.env import ContractorEnv
 from halo_training.engines import Completion
-from halo_training.episodes import (Episode, EpisodeSpec, replay, run_episodes, specs_for_split, summarize,
-                                    training_reward, turn_seed)
+from halo_training.episodes import (
+    Episode,
+    EpisodeSpec,
+    replay,
+    run_episodes,
+    specs_for_split,
+    summarize,
+    training_reward,
+    turn_seed,
+)
 
 
 class _Renderer:
@@ -35,8 +44,10 @@ class _Engine:
 def _golden_texts(spec: EpisodeSpec) -> list[str]:
     env = ContractorEnv(split=spec.split)
     GoldenAgent(env).run(task={"job_id": spec.job_id, "task_type": spec.task_type})
-    return ["<tool_call>\n" + json.dumps({"name": t["tool"].replace(".", "_"), "arguments": t["args"]}) + "\n</tool_call>"
-            for t in env.trace]
+    return [
+        "<tool_call>\n" + json.dumps({"name": t["tool"].replace(".", "_"), "arguments": t["args"]}) + "\n</tool_call>"
+        for t in env.trace
+    ]
 
 
 def test_golden_actions_as_text_score_like_the_golden_agent():
@@ -53,7 +64,10 @@ def test_golden_actions_as_text_score_like_the_golden_agent():
 
 def test_replay_rebuilds_the_same_messages():
     spec = specs_for_split("train", 3)[2]
-    texts = _golden_texts(spec)[:9] + ["I am not sure.", '<tool_call>{"name": "leads_read", "arguments": "{bad"}</tool_call>']
+    texts = _golden_texts(spec)[:9] + [
+        "I am not sure.",
+        '<tool_call>{"name": "leads_read", "arguments": "{bad"}</tool_call>',
+    ]
     a = replay(spec, texts)
     b = replay(spec, texts)
     assert a.messages == b.messages and a.env.sim.step_count == b.env.sim.step_count == 11

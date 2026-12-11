@@ -6,11 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from agents.scripted_golden import GoldenAgent
 from contractor_sim.demo import render
 from contractor_sim.env import TOOLS_JSON, ChatTranscriptAdapter, ContractorEnv
 from contractor_sim.tools import REGISTRY, openai_tools
-
-from agents.scripted_golden import GoldenAgent
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,8 +19,14 @@ def test_tools_json_in_sync_and_valid_names():
     for t in openai_tools():
         assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", t["function"]["name"])
     official = {n for n, s in REGISTRY.items() if s.official}
-    assert official == {"leads.book_site_visit", "selections.send_summary", "permits.submit", "permits.respond",
-                        "inspections.book", "inspections.rebook"}
+    assert official == {
+        "leads.book_site_visit",
+        "selections.send_summary",
+        "permits.submit",
+        "permits.respond",
+        "inspections.book",
+        "inspections.rebook",
+    }
 
 
 def test_reset_step_api_and_name_forms(heldout):
@@ -43,10 +48,19 @@ def test_chat_adapter_openai_and_text_tool_calls(heldout):
     chat = ChatTranscriptAdapter(env)
     msgs = chat.start(task={"job_id": job.id, "task_type": "lead_only"})
     assert msgs[0]["role"] == "system" and msgs[1]["role"] == "user"
-    out = chat.assistant_turn({"role": "assistant", "content": "", "tool_calls": [
-        {"id": "c1", "type": "function", "function": {"name": "leads_list_new", "arguments": "{}"}}]})
+    out = chat.assistant_turn(
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {"id": "c1", "type": "function", "function": {"name": "leads_list_new", "arguments": "{}"}}
+            ],
+        }
+    )
     assert out[0]["role"] == "tool" and out[0]["tool_call_id"] == "c1"
-    out = chat.assistant_turn('Reading it. <tool_call>{"name": "leads_read", "arguments": {"lead_id": "%s"}}</tool_call>' % job.lead_id)
+    out = chat.assistant_turn(
+        f'Reading it. <tool_call>{{"name": "leads_read", "arguments": {{"lead_id": "{job.lead_id}"}}}}</tool_call>'
+    )
     assert json.loads(out[0]["content"])["result"]["lead_id"] == job.lead_id
     chat.assistant_turn("I'm done for now.")
     assert chat.done and env.sim.done_reason == "agent_finished"
@@ -60,7 +74,9 @@ def test_demo_renders_full_job(heldout):
     assert f"JOB {job.id}" in text and "TOTAL 1.000" in text and "CLOSED" in text
 
 
-NETWORK_PATTERNS = re.compile(r"^\s*(import|from)\s+(socket|urllib|http|requests|httpx|aiohttp|ftplib|smtplib)\b", re.M)
+NETWORK_PATTERNS = re.compile(
+    r"^\s*(import|from)\s+(socket|urllib|http|requests|httpx|aiohttp|ftplib|smtplib)\b", re.M
+)
 
 
 @pytest.mark.parametrize("pkg", ["contractor_sim", "agents", "scripts"])

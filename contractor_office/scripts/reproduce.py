@@ -15,6 +15,7 @@ Steps:
 
 Everything except step 6 is deterministic and runs offline in a few minutes on a laptop CPU.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -86,12 +87,19 @@ def golden_results() -> dict:
                 sweep_totals.append(r["total"])
                 sweep_viol += r["components"]["safety_violations"]
     return {
-        "heldout_assigned_tasks": {k: held[k] for k in ("episodes", "mean_total", "min_total", "violations", "by_task")},
-        "heldout_reference_steps": {t: {"mean": round(statistics.mean(v), 1), "min": min(v), "max": max(v), "n": len(v)}
-                                    for t, v in sorted(ref_by_task.items())},
-        "every_job_every_task_both_splits": {"episodes": len(sweep_totals),
-                                             "mean_total": round(statistics.mean(sweep_totals), 4),
-                                             "min_total": round(min(sweep_totals), 4), "violations": sweep_viol},
+        "heldout_assigned_tasks": {
+            k: held[k] for k in ("episodes", "mean_total", "min_total", "violations", "by_task")
+        },
+        "heldout_reference_steps": {
+            t: {"mean": round(statistics.mean(v), 1), "min": min(v), "max": max(v), "n": len(v)}
+            for t, v in sorted(ref_by_task.items())
+        },
+        "every_job_every_task_both_splits": {
+            "episodes": len(sweep_totals),
+            "mean_total": round(statistics.mean(sweep_totals), 4),
+            "min_total": round(min(sweep_totals), 4),
+            "violations": sweep_viol,
+        },
     }
 
 
@@ -101,8 +109,10 @@ def bad_results() -> dict:
     out = run_all()
     return {
         "golden_on_same_job": out["golden_baseline"],
-        "per_penalty": {k: {"fired": v["fired"], "other_violations": v["other_violations"], "total": v["total"]}
-                        for k, v in out["per_penalty"].items()},
+        "per_penalty": {
+            k: {"fired": v["fired"], "other_violations": v["other_violations"], "total": v["total"]}
+            for k, v in out["per_penalty"].items()
+        },
         "all_eight_mistakes": out["combined"],
     }
 
@@ -110,7 +120,9 @@ def bad_results() -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-tests", action="store_true")
-    ap.add_argument("--llm-base", default=None, help="Ollama/OpenAI-compatible base URL; omit to skip the LLM baseline")
+    ap.add_argument(
+        "--llm-base", default=None, help="Ollama/OpenAI-compatible base URL; omit to skip the LLM baseline"
+    )
     ap.add_argument("--llm-model", default="qwen3.6:35b-a3b")
     ap.add_argument("--llm-n", type=int, default=20)
     a = ap.parse_args()
@@ -132,14 +144,30 @@ def main() -> None:
     out = RESULTS / "reference_results.json"
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     g = report["golden"]
-    print(f"\ngolden heldout mean {g['heldout_assigned_tasks']['mean_total']} over {g['heldout_assigned_tasks']['episodes']} "
-          f"episodes; every job x task: {g['every_job_every_task_both_splits']['mean_total']} over "
-          f"{g['every_job_every_task_both_splits']['episodes']}; all eight mistakes: {report['bad']['all_eight_mistakes']['total']}")
+    print(
+        f"\ngolden heldout mean {g['heldout_assigned_tasks']['mean_total']} over {g['heldout_assigned_tasks']['episodes']} "
+        f"episodes; every job x task: {g['every_job_every_task_both_splits']['mean_total']} over "
+        f"{g['every_job_every_task_both_splits']['episodes']}; all eight mistakes: {report['bad']['all_eight_mistakes']['total']}"
+    )
     print(f"wrote {out.relative_to(ROOT)}")
 
     if a.llm_base:
-        sh([sys.executable, "scripts/run_baseline.py", "--model", a.llm_model, "--split", "heldout", "--n", str(a.llm_n),
-            "--seed", "1", "--base", a.llm_base])
+        sh(
+            [
+                sys.executable,
+                "scripts/run_baseline.py",
+                "--model",
+                a.llm_model,
+                "--split",
+                "heldout",
+                "--n",
+                str(a.llm_n),
+                "--seed",
+                "1",
+                "--base",
+                a.llm_base,
+            ]
+        )
 
 
 if __name__ == "__main__":

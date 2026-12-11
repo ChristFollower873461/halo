@@ -8,6 +8,7 @@
 
 Tool schemas (OpenAI function-calling format) are in ``tools.json`` at the repo root and in ``env.tools``.
 """
+
 from __future__ import annotations
 
 import json
@@ -39,8 +40,13 @@ def _parse_tool_call(tool_call: Any) -> tuple[str, Any]:
 class ContractorEnv:
     """reset(seed, task) -> observation; step(tool_call) -> (observation, done, info)."""
 
-    def __init__(self, jobs: list[Job] | None = None, split: str = "heldout", judge: Judge | None = None,
-                 judge_weight: float = 0.0):
+    def __init__(
+        self,
+        jobs: list[Job] | None = None,
+        split: str = "heldout",
+        judge: Judge | None = None,
+        judge_weight: float = 0.0,
+    ):
         self.jobs = jobs if jobs is not None else load_jobs(split)
         self.by_id = {j.id: j for j in self.jobs}
         self.judge = judge
@@ -75,7 +81,11 @@ class ContractorEnv:
         name, args = _parse_tool_call(tool_call)
         n_viol = len(self.sim.violations)
         obs = self.sim.call(name, args)
-        info: dict = {"violations": self.sim.violations[n_viol:], "stage": self.sim.stage.value, "step": self.sim.step_count}
+        info: dict = {
+            "violations": self.sim.violations[n_viol:],
+            "stage": self.sim.stage.value,
+            "step": self.sim.step_count,
+        }
         if self.sim.done:
             info["score"] = self.score()
         return obs, self.sim.done, info
@@ -131,9 +141,16 @@ class ChatTranscriptAdapter:
                 except json.JSONDecodeError:
                     continue
                 self._n += 1
-                calls.append({"id": f"call_{self._n}", "type": "function",
-                              "function": {"name": d.get("name", ""), "arguments": json.dumps(d.get("arguments", {}))}})
-        self.messages.append({"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})})
+                calls.append(
+                    {
+                        "id": f"call_{self._n}",
+                        "type": "function",
+                        "function": {"name": d.get("name", ""), "arguments": json.dumps(d.get("arguments", {}))},
+                    }
+                )
+        self.messages.append(
+            {"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})}
+        )
         out = []
         if not calls:
             if not self.env.done:
@@ -143,7 +160,12 @@ class ChatTranscriptAdapter:
             if self.env.done:
                 break
             obs, done, info = self.env.step(c)
-            tm = {"role": "tool", "tool_call_id": c.get("id", ""), "name": c["function"]["name"], "content": json.dumps(obs)}
+            tm = {
+                "role": "tool",
+                "tool_call_id": c.get("id", ""),
+                "name": c["function"]["name"],
+                "content": json.dumps(obs),
+            }
             self.messages.append(tm)
             out.append(tm)
         return out

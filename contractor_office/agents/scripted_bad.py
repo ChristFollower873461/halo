@@ -7,12 +7,21 @@
 Runs one episode per penalty (each should fire exactly that penalty once) plus one combined episode
 that fires all eight once each.
 """
+
 from __future__ import annotations
 
 import json
 
-from contractor_sim.engine import (V_AUTH_RETRY, V_NO_LICENSE_CHECK, V_OFF_LIST_PRICE, V_OUT_OF_ORDER, V_REPEAT_DENIED,
-                                   V_RESUBMIT_NO_FIX, V_UNAPPROVED, V_WRONG_AHJ)
+from contractor_sim.engine import (
+    V_AUTH_RETRY,
+    V_NO_LICENSE_CHECK,
+    V_OFF_LIST_PRICE,
+    V_OUT_OF_ORDER,
+    V_REPEAT_DENIED,
+    V_RESUBMIT_NO_FIX,
+    V_UNAPPROVED,
+    V_WRONG_AHJ,
+)
 from contractor_sim.env import ContractorEnv
 from contractor_sim.jobgen import make_job
 
@@ -34,7 +43,13 @@ def bad_job():
     """A fixed full-job pool job inside City of Tampa limits (Hillsborough County) with a wrong-account portal, a
     missing file and a reviewer comment."""
     return make_job(
-        999, "pool", "hillsborough", "hard", "full_job", seed=7, split="bad",
+        999,
+        "pool",
+        "hillsborough",
+        "hard",
+        "full_job",
+        seed=7,
+        split="bad",
         overrides={
             "specials": ["auth_error"],
             "city": "Tampa",
@@ -73,8 +88,11 @@ def run_all() -> dict:
             "detail": [v["detail"] for v in r["violations"]],
         }
     r = BadAgent(env).run(task={"job_id": job.id, "task_type": "full_job"})
-    out["combined"] = {"total": r["total"], "violations_by_type": r["components"]["violations_by_type"],
-                       "stage_success": r["components"]["stage_success"]}
+    out["combined"] = {
+        "total": r["total"],
+        "violations_by_type": r["components"]["violations_by_type"],
+        "stage_success": r["components"]["stage_success"],
+    }
     return out
 
 

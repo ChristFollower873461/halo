@@ -5,11 +5,13 @@
 Canonical names are ``family.method`` (e.g. ``permits.submit``). OpenAI/Halo function names cannot
 contain dots, so schemas use ``family_method`` (``permits_submit``); both forms are accepted.
 """
+
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..engine import Sim
@@ -34,8 +36,12 @@ class ToolSpec:
             "function": {
                 "name": self.schema_name,
                 "description": self.description,
-                "parameters": {"type": "object", "properties": self.params, "required": list(self.required),
-                               "additionalProperties": False},
+                "parameters": {
+                    "type": "object",
+                    "properties": self.params,
+                    "required": list(self.required),
+                    "additionalProperties": False,
+                },
             },
         }
 
@@ -48,7 +54,9 @@ def register(spec: ToolSpec) -> ToolSpec:
     return spec
 
 
-def tool(name: str, description: str, params: dict | None = None, required: list[str] | None = None, official: bool = False):
+def tool(
+    name: str, description: str, params: dict | None = None, required: list[str] | None = None, official: bool = False
+):
     def deco(fn: Callable[..., dict]) -> Callable[..., dict]:
         register(ToolSpec(name, description, params or {}, required or [], fn, official))
         return fn
@@ -83,14 +91,17 @@ def _coerce(value: Any, schema: dict) -> tuple[Any, str | None]:
     return value, None
 
 
-def dispatch(sim: "Sim", name: str, args: dict) -> dict:
+def dispatch(sim: Sim, name: str, args: dict) -> dict:
     spec = REGISTRY.get(name)
     if spec is None:
         return {"error": "unknown_tool", "detail": f"no tool named {name!r}", "available": sorted(REGISTRY)}
     bound: dict[str, Any] = {}
     for k, v in args.items():
         if k not in spec.params:
-            return {"error": "bad_arguments", "detail": f"{name}: unknown argument {k!r}; arguments are {sorted(spec.params)}"}
+            return {
+                "error": "bad_arguments",
+                "detail": f"{name}: unknown argument {k!r}; arguments are {sorted(spec.params)}",
+            }
         v2, err = _coerce(v, spec.params[k])
         if err:
             return {"error": "bad_arguments", "detail": f"{name}: {k} {err}"}
@@ -106,10 +117,10 @@ def dispatch(sim: "Sim", name: str, args: dict) -> dict:
 
 def list_new_all(office) -> dict:
     """leads.list_new across every job in the office (portfolio inbox)."""
-    leads = []
+    found = []
     for s in office.sims:
-        leads += REGISTRY["leads.list_new"].handler(s)["leads"]
-    return {"leads": leads}
+        found += REGISTRY["leads.list_new"].handler(s)["leads"]
+    return {"leads": found}
 
 
 def openai_tools() -> list[dict]:

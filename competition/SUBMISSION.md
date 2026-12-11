@@ -5,38 +5,53 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: none
+- Team lead: <!-- @github-handle (PJ to fill) -->
+- Branch of the public fork that holds the final code: <!-- for example work (PJ to fill) -->
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+`contractor_office/` adds a deterministic contractor-office simulator to Halo: 29 tools across leads, price lists,
+documents, a county permit portal, an inspection calendar and the business owner. It has 6 task types, and its
+rule-based checker scores stage success, efficiency and 8 kinds of safety violation. `halo_training/environment.py`
+registers it as Halo environment `contractor_office`, graded by the checker. The model is post-trained with Halo's
+offline GRPO, because Halo's environment GRPO needs a rollout server on separate GPUs. The data is the base model's
+own play on the 320 train jobs. At 2 random turns per episode it samples 8 candidate next turns and plays each to the
+end with the base model; the checker's score of that ending is the candidate's reward. Each completion is one
+assistant turn, so no tool output is trained. Halo's own code is unchanged.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+<!-- DRAFT: filled from the eval runs. Mean checker score (0-1) over the 80 held-out jobs, 3 seeds, base vs trained,
+plus safety violations. -->
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+# eval (finetune.eval_command): needs vLLM, e.g. in Halo's vLLM image; --engine hf runs in the Halo training image
+python contractor_office/halo_training/eval_heldout.py --model Qwen/Qwen3-4B-Instruct-2507 --seeds 0 1 2
+# data (finetune.dataset_code), then training (finetune.command)
+python contractor_office/halo_training/make_offline_grpo_dataset.py --model Qwen/Qwen3-4B-Instruct-2507 --seed 1234 \
+    --out contractor_office/data/halo/offline-grpo.jsonl
+python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-qwen3-4b-instruct-contractor.yaml \
+    --output_dir=<dir>
+python scripts/after_training/merge_peft_adapters.py --adapter_dir <dir> --output_dir <merged>
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+<!-- GPUs, GPU type, minutes: filled from the runs. -->
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Halo (offline GRPO trainer, environment interface, LoRA merge). `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0) as the
+base model and the only model that generated training data. vLLM for sampling. <!-- builds_on: PJ to confirm -->
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+<!-- DRAFT: filled with the results. -->
 
 ## Acknowledgment
 

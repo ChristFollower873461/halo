@@ -11,6 +11,7 @@ prompt + completion ids with the ids the engine saw at sampling time: the genera
 that was not sampled). Run inside the Halo image from the repository root. Exits non-zero on a mismatch, e.g. for a
 template with a thinking switch.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -42,13 +43,24 @@ def main() -> int:
     cands = [call("leads_read", {"lead_id": "L-1"}), "I will finish now."]
     renderer = ChatRenderer(tok, state.env.tools)
     gen_prompt = renderer(state.messages)
-    row = {"prompt": state.messages, "completions": [[{"role": "assistant", "content": c}] for c in cands],
-           "rewards": [1.0, 0.0], "tools": json.dumps(state.env.tools)}
+    row = {
+        "prompt": state.messages,
+        "completions": [[{"role": "assistant", "content": c}] for c in cands],
+        "rewards": [1.0, 0.0],
+        "tools": json.dumps(state.env.tools),
+    }
     rendered = render_offline_grpo_row(dict(row), tok, tools_field="tools", reasoning_effort_field=None)
     eos = resolve_eos_token_ids(tok)
     prompt_ids, completion_ids = tokenize_prompt_completions(
-        rendered["prompt"], rendered["completions"], tok, max_prompt_length=None, max_completion_length=None,
-        truncation_mode="keep_end", joint_boundary=False, eos_token_ids=eos)
+        rendered["prompt"],
+        rendered["completions"],
+        tok,
+        max_prompt_length=None,
+        max_completion_length=None,
+        truncation_mode="keep_end",
+        joint_boundary=False,
+        eos_token_ids=eos,
+    )
     end_of_turn = tok("<|im_end|>\n", add_special_tokens=False)["input_ids"]
     gen_ids = renderer.ids(gen_prompt)
     ok = True
@@ -57,15 +69,31 @@ def main() -> int:
         sampled = gen_ids + tok(cand, add_special_tokens=False)["input_ids"]
         trained = prompt_ids + comp
         match = trained == sampled + end_of_turn
-        print(json.dumps({"candidate": cand[:40], "trained_equals_sampled_plus_end_of_turn": match,
-                          "prompt_tokens": len(prompt_ids), "completion_tokens": len(comp),
-                          "completion_head": tok.decode(comp[:12]), "trained_tail": tok.decode(trained[len(sampled):])}))
+        print(
+            json.dumps(
+                {
+                    "candidate": cand[:40],
+                    "trained_equals_sampled_plus_end_of_turn": match,
+                    "prompt_tokens": len(prompt_ids),
+                    "completion_tokens": len(comp),
+                    "completion_head": tok.decode(comp[:12]),
+                    "trained_tail": tok.decode(trained[len(sampled) :]),
+                }
+            )
+        )
         if not match:
             ok = False
-            k = next((i for i, (x, y) in enumerate(zip(trained, sampled + end_of_turn)) if x != y),
-                     min(len(trained), len(sampled) + len(end_of_turn)))
-            print("first difference at", k, repr(tok.decode(trained[max(0, k - 20):k + 20])), "vs",
-                  repr(tok.decode((sampled + end_of_turn)[max(0, k - 20):k + 20])))
+            k = next(
+                (i for i, (x, y) in enumerate(zip(trained, sampled + end_of_turn, strict=False)) if x != y),
+                min(len(trained), len(sampled) + len(end_of_turn)),
+            )
+            print(
+                "first difference at",
+                k,
+                repr(tok.decode(trained[max(0, k - 20) : k + 20])),
+                "vs",
+                repr(tok.decode((sampled + end_of_turn)[max(0, k - 20) : k + 20])),
+            )
     return 0 if ok else 1
 
 

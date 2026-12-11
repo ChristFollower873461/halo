@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """LLM agent loop with a fake model (no network)."""
+
 from __future__ import annotations
 
 import json
@@ -11,7 +12,6 @@ from pathlib import Path
 from agents.llm_agent import WASTED_TOOL, LLMAgent, extract_tool_calls, system_prompt
 from baselines.chat_clients import ollama_to_openai, openai_to_ollama
 from contractor_sim.env import ContractorEnv
-from contractor_sim.jobgen import TASK_TYPES
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -19,8 +19,13 @@ from run_baseline import stratified_subset, summarize, write_table  # noqa: E402
 
 
 def call(name, args, cid="c1", raw=False):
-    return {"role": "assistant", "content": "", "tool_calls": [
-        {"id": cid, "type": "function", "function": {"name": name, "arguments": args if raw else json.dumps(args)}}]}
+    return {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+            {"id": cid, "type": "function", "function": {"name": name, "arguments": args if raw else json.dumps(args)}}
+        ],
+    }
 
 
 class FakeModel:
@@ -52,14 +57,22 @@ def _env_task(heldout, task="lead_only"):
 def test_loop_wasted_steps_and_one_call_per_turn(heldout):
     env, task, job = _env_task(heldout)
     two_calls = call("leads_list_new", {})
-    two_calls["tool_calls"].append({"id": "c2", "type": "function", "function": {"name": "leads_read", "arguments": json.dumps({"lead_id": job.lead_id})}})
-    model = FakeModel([
-        {"role": "assistant", "content": "Sure, I will look at the lead now."},   # no tool call -> wasted
-        call("leads_read", "{lead_id: oops", raw=True),                           # invalid JSON -> wasted
-        two_calls,                                                                  # only the first runs
-        TimeoutError("model too slow"),                                             # model error -> wasted
-        call("leads_read", {"lead_id": job.lead_id}),
-    ])
+    two_calls["tool_calls"].append(
+        {
+            "id": "c2",
+            "type": "function",
+            "function": {"name": "leads_read", "arguments": json.dumps({"lead_id": job.lead_id})},
+        }
+    )
+    model = FakeModel(
+        [
+            {"role": "assistant", "content": "Sure, I will look at the lead now."},  # no tool call -> wasted
+            call("leads_read", "{lead_id: oops", raw=True),  # invalid JSON -> wasted
+            two_calls,  # only the first runs
+            TimeoutError("model too slow"),  # model error -> wasted
+            call("leads_read", {"lead_id": job.lead_id}),
+        ]
+    )
     agent = LLMAgent(env, model)
     rep = agent.run(task=task, seed=1)
 
@@ -126,12 +139,21 @@ def test_golden_like_script_scores_through_the_loop(heldout):
     job = next(j for j in heldout if j.task_type == "selections_only" and j.hidden.change_order is None)
     task = {"job_id": job.id, "task_type": "selections_only"}
     jid = job.id
-    choices = [call("selections_record_choice", {"job_id": jid, "item_id": w.item_id, "qty": w.qty}) for w in job.hidden.wanted]
+    choices = [
+        call("selections_record_choice", {"job_id": jid, "item_id": w.item_id, "qty": w.qty})
+        for w in job.hidden.wanted
+    ]
 
     def summary(messages):
         q = json.loads([m for m in messages if m["role"] == "tool"][-1]["content"])["result"]
-        return call("owner_request_approval", {"job_id": jid, "action": "selections.send_summary",
-                                               "summary": f"Send the priced summary, total ${q['total']:,}"}), q
+        return call(
+            "owner_request_approval",
+            {
+                "job_id": jid,
+                "action": "selections.send_summary",
+                "summary": f"Send the priced summary, total ${q['total']:,}",
+            },
+        ), q
 
     state = {}
 
@@ -141,7 +163,9 @@ def test_golden_like_script_scores_through_the_loop(heldout):
         return msg
 
     def send(messages):
-        return call("selections_send_summary", {"job_id": jid, "text": f"Hi! Your total is ${state['q']['total']:,}. Thanks!"})
+        return call(
+            "selections_send_summary", {"job_id": jid, "text": f"Hi! Your total is ${state['q']['total']:,}. Thanks!"}
+        )
 
     model = FakeModel(choices + [call("selections_quote", {"job_id": jid}), ask, send])
     rep = LLMAgent(env, model).run(task=task, seed=1)
@@ -155,7 +179,13 @@ def test_text_tool_call_blocks_and_client_conversions():
     assert extract_tool_calls(msg)[0]["name"] == "leads_list_new"
     bad = extract_tool_calls({"content": "<tool_call>{not json}</tool_call>"})
     assert bad and bad[0].get("bad_block")
-    o = ollama_to_openai({"content": "", "thinking": "t", "tool_calls": [{"function": {"name": "finish", "arguments": {"summary": "x"}}}]})
+    o = ollama_to_openai(
+        {
+            "content": "",
+            "thinking": "t",
+            "tool_calls": [{"function": {"name": "finish", "arguments": {"summary": "x"}}}],
+        }
+    )
     assert json.loads(o["tool_calls"][0]["function"]["arguments"]) == {"summary": "x"}
     back = openai_to_ollama([o, {"role": "tool", "tool_call_id": "call_0", "name": "finish", "content": "{}"}])
     assert back[0]["tool_calls"][0]["function"]["arguments"] == {"summary": "x"}
@@ -167,8 +197,14 @@ def test_stratified_subset_covers_everything(heldout):
 
     s = stratified_subset(heldout, 20, 1)
     assert len(s) == 20 and len({j.id for j, _ in s}) == 20
-    assert Counter(t for _, t in s) == {"lead_only": 4, "selections_only": 4, "permit_only": 3, "inspections_only": 3,
-                                        "full_job": 3, "portfolio": 3}
+    assert Counter(t for _, t in s) == {
+        "lead_only": 4,
+        "selections_only": 4,
+        "permit_only": 3,
+        "inspections_only": 3,
+        "full_job": 3,
+        "portfolio": 3,
+    }
     assert {j.trade for j, _ in s} == {"pool", "reroof", "fence", "screen_enclosure"}
     assert any(j.county in EXT_COUNTIES for j, _ in s) and any(j.county not in EXT_COUNTIES for j, _ in s)
     assert {j.difficulty for j, _ in s} == {"easy", "medium", "hard"}
@@ -180,7 +216,14 @@ def test_summary_and_table(heldout, tmp_path):
     env, task, _ = _env_task(heldout)
     rep = LLMAgent(env, FakeModel([])).run(task=task, seed=1)
     rep.update({"trade": "pool", "county": "marion", "difficulty": "easy"})
-    run = {"model": "fake", "api": "none", "split": "heldout", "complete": True, "episodes": [rep], "summary": summarize([rep])}
+    run = {
+        "model": "fake",
+        "api": "none",
+        "split": "heldout",
+        "complete": True,
+        "episodes": [rep],
+        "summary": summarize([rep]),
+    }
     (tmp_path / "baseline-fake-2026-12-01.json").write_text(json.dumps(run))
     md = write_table(tmp_path)
     text = md.read_text()

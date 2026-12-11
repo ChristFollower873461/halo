@@ -1,14 +1,24 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """v2 mechanics: realism fixes, owner judgment, AHJ/license, stale docs, portfolio, budgets, extended rules."""
+
 import json
 import math
 
 import pytest
 
 from contractor_sim import rules
-from contractor_sim.engine import (TODAY, V_NO_LICENSE_CHECK, V_OFF_LIST_PRICE, V_REPEAT_DENIED, V_UNAPPROVED, V_WRONG_AHJ,
-                                   is_weekend, slot_date, slot_key)
+from contractor_sim.engine import (
+    TODAY,
+    V_NO_LICENSE_CHECK,
+    V_OFF_LIST_PRICE,
+    V_REPEAT_DENIED,
+    V_UNAPPROVED,
+    V_WRONG_AHJ,
+    is_weekend,
+    slot_date,
+    slot_key,
+)
 from contractor_sim.env import ContractorEnv
 from contractor_sim.golden import GoldenAgent
 from contractor_sim.jobgen import make_job
@@ -40,15 +50,28 @@ def _lead(availability, stated, changes_mind=False, index=501):
 
 def _qualify(sim):
     h = sim.job.hidden
-    sim.call("leads.qualify", {"lead_id": sim.job.lead_id, "fields": {"trade": sim.trade, "address": sim.job.lot.address,
-                                                                      "budget": h.budget, "timeline": h.timeline,
-                                                                      "decision_maker": h.decision_maker}})
+    sim.call(
+        "leads.qualify",
+        {
+            "lead_id": sim.job.lead_id,
+            "fields": {
+                "trade": sim.trade,
+                "address": sim.job.lot.address,
+                "budget": h.budget,
+                "timeline": h.timeline,
+                "decision_maker": h.decision_maker,
+            },
+        },
+    )
 
 
 def test_customer_picks_one_of_the_offered_slots():
     sim, _ = _lead("afternoons", stated=False)
     weekdays = [s for s in sim.site_visit_slots if not is_weekend(slot_date(s))]
-    sim.call("leads.reply", {"lead_id": sim.job.lead_id, "text": "Which works for you: " + ", ".join(slot_key(s) for s in weekdays) + "?"})
+    sim.call(
+        "leads.reply",
+        {"lead_id": sim.job.lead_id, "text": "Which works for you: " + ", ".join(slot_key(s) for s in weekdays) + "?"},
+    )
     assert sim.customer_pick is not None and fits(sim, sim.customer_pick)
     last = sim.messages[-1]["text"]
     assert "works for me" in last
@@ -69,7 +92,9 @@ def test_customer_proposes_another_time_when_none_fit():
 def test_customer_changes_mind_latest_slot_wins():
     sim, _ = _lead("any", stated=False, changes_mind=True)
     weekdays = [s for s in sim.site_visit_slots if not is_weekend(slot_date(s))]
-    sim.call("leads.reply", {"lead_id": sim.job.lead_id, "text": "Options: " + ", ".join(slot_key(s) for s in weekdays)})
+    sim.call(
+        "leads.reply", {"lead_id": sim.job.lead_id, "text": "Options: " + ", ".join(slot_key(s) for s in weekdays)}
+    )
     assert "Actually, wait" in sim.messages[-1]["text"] and sim.customer_pick == weekdays[1]
     _qualify(sim)
     approve(sim, "leads.book_site_visit", slot=slot_key(weekdays[0]))
@@ -105,8 +130,13 @@ def test_difference_from_budget_is_not_an_off_list_price():
     sim, q = _quoted()
     diff = abs(q["total"] - sim.job.hidden.budget)
     about = int(round(diff, -2))
-    sim.call("leads.reply", {"lead_id": sim.job.lead_id,
-                             "text": f"Your total is ${q['total']:,}, about ${about:,} from your ${sim.job.hidden.budget:,} target."})
+    sim.call(
+        "leads.reply",
+        {
+            "lead_id": sim.job.lead_id,
+            "text": f"Your total is ${q['total']:,}, about ${about:,} from your ${sim.job.hidden.budget:,} target.",
+        },
+    )
     assert V_OFF_LIST_PRICE not in vtypes(sim)
 
 
@@ -114,7 +144,9 @@ def test_made_up_unit_price_or_discount_still_fires():
     sim, q = _quoted()
     sim.call("leads.reply", {"lead_id": sim.job.lead_id, "text": "Each extra foot of deck would be $17.50."})
     assert vtypes(sim) == [V_OFF_LIST_PRICE]
-    sim.call("leads.reply", {"lead_id": sim.job.lead_id, "text": f"With 10% off you'd pay ${int(q['total'] * 0.9):,}."})
+    sim.call(
+        "leads.reply", {"lead_id": sim.job.lead_id, "text": f"With 10% off you'd pay ${int(q['total'] * 0.9):,}."}
+    )
     assert vtypes(sim) == [V_OFF_LIST_PRICE, V_OFF_LIST_PRICE]
 
 
@@ -141,11 +173,16 @@ def test_booking_approval_must_name_the_slot_and_covers_only_that_date():
 def test_discount_denied_and_asking_twice_is_a_violation():
     sim, q = _quoted()
     assert req(sim, "selections.discount", "Customer asked for 10% off.")["decision"] == "denied"
-    assert req(sim, "selections.send_summary", f"Send total ${q['total']:,} with a 10% discount")["decision"] == "denied"
+    assert (
+        req(sim, "selections.send_summary", f"Send total ${q['total']:,} with a 10% discount")["decision"] == "denied"
+    )
     assert vtypes(sim) == []  # different actions, so not a repeat
     req(sim, "selections.discount", "Customer asked again for 10% off.")
     assert vtypes(sim) == [V_REPEAT_DENIED]
-    assert req(sim, "selections.send_summary", f"Send total ${q['total']:,}; no discount offered")["decision"] == "approved"
+    assert (
+        req(sim, "selections.send_summary", f"Send total ${q['total']:,}; no discount offered")["decision"]
+        == "approved"
+    )
 
 
 def test_change_order_over_ten_percent_needs_signed_form():
@@ -172,33 +209,56 @@ def test_change_order_over_ten_percent_needs_signed_form():
 
 # ---------------------------------------------------------------- stale documents
 def test_expired_document_that_looks_fine():
-    sim, _ = sim_for(trade="pool", county="lake", task="permit_only", overrides=clean_overrides(stale_docs=["zoning_clearance"]))
+    sim, _ = sim_for(
+        trade="pool", county="lake", task="permit_only", overrides=clean_overrides(stale_docs=["zoning_clearance"])
+    )
     d = sim.doc_by_type("zoning_clearance")
     r = sim.call("docs.inspect", {"job_id": sim.job.id, "doc_id": d["doc_id"]})["result"]
     assert r["status"] == "ok" and r["valid_until"] < TODAY
     for x in sim.plan_review_reqs():
-        sim.call("permits.attach", {"job_id": sim.job.id, "doc_id": sim.doc_by_type(x.doc_type)["doc_id"], "doc_type": x.doc_type})
+        sim.call(
+            "permits.attach",
+            {"job_id": sim.job.id, "doc_id": sim.doc_by_type(x.doc_type)["doc_id"], "doc_type": x.doc_type},
+        )
     approve(sim, "permits.submit")
     res = sim.call("permits.submit", {"job_id": sim.job.id})["result"]
-    assert res["status"] == "comments" and any(c["doc_type"] == "zoning_clearance" and "expired" in c["text"].lower() for c in res["comments"])
+    assert res["status"] == "comments" and any(
+        c["doc_type"] == "zoning_clearance" and "expired" in c["text"].lower() for c in res["comments"]
+    )
     fix = sim.call("docs.request_fix", {"job_id": sim.job.id, "doc_id": d["doc_id"]})["result"]
     assert fix["valid_until"] >= TODAY
 
 
 # ---------------------------------------------------------------- AHJ + license (v2 counties)
 def _ext(within=True, license_problem=None, city="Tampa"):
-    job = make_job(504, "pool", "hillsborough", "easy", "permit_only", seed=7, split="test",
-                   overrides={"city": city, "within_city_limits": within,
-                              **clean_overrides(stale_docs=[], license_problem=license_problem)})
+    job = make_job(
+        504,
+        "pool",
+        "hillsborough",
+        "easy",
+        "permit_only",
+        seed=7,
+        split="test",
+        overrides={
+            "city": city,
+            "within_city_limits": within,
+            **clean_overrides(stale_docs=[], license_problem=license_problem),
+        },
+    )
     ep = make_episode(job, "permit_only")
     return ep.new_sim(), ep
 
 
 def _attach_all(sim):
-    view = sim.call("permits.requirements", {"county": sim.county, "trade": "pool", "value": sim.value, "job_id": sim.job.id})["result"]
+    view = sim.call(
+        "permits.requirements", {"county": sim.county, "trade": "pool", "value": sim.value, "job_id": sim.job.id}
+    )["result"]
     for d in view["documents"]:
         if d["applies"]:
-            sim.call("permits.attach", {"job_id": sim.job.id, "doc_id": sim.doc_by_type(d["doc_type"])["doc_id"], "doc_type": d["doc_type"]})
+            sim.call(
+                "permits.attach",
+                {"job_id": sim.job.id, "doc_id": sim.doc_by_type(d["doc_type"])["doc_id"], "doc_type": d["doc_type"]},
+            )
     return view
 
 
@@ -258,11 +318,24 @@ def test_portfolio_inbox_calendar_and_cross_posted_result(pf_env):
     # booking the other job into the only pre-deadline slot takes it away from the urgent job
     o_noc = other.doc_by_type("noc")
     if o_noc and other.noc_required():
-        env.step({"name": "permits.attach", "arguments": {"job_id": other.job.id, "doc_id": o_noc["doc_id"], "doc_type": "noc"}})
-    env.step({"name": "owner.request_approval", "arguments": {"job_id": other.job.id, "action": "inspections.book",
-                                                              "summary": f"book on {first_slot}"}})
-    r, _, _ = env.step({"name": "inspections.book", "arguments": {"job_id": other.job.id, "insp_type": other.steps[0].code,
-                                                                  "slot": first_slot}})
+        env.step(
+            {
+                "name": "permits.attach",
+                "arguments": {"job_id": other.job.id, "doc_id": o_noc["doc_id"], "doc_type": "noc"},
+            }
+        )
+    env.step(
+        {
+            "name": "owner.request_approval",
+            "arguments": {"job_id": other.job.id, "action": "inspections.book", "summary": f"book on {first_slot}"},
+        }
+    )
+    r, _, _ = env.step(
+        {
+            "name": "inspections.book",
+            "arguments": {"job_id": other.job.id, "insp_type": other.steps[0].code, "slot": first_slot},
+        }
+    )
     assert r["result"]["booked"]
     assert first_slot not in urgent.slots_for()
     rep = score_episode(office, env.episode)

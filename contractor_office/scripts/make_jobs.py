@@ -7,6 +7,7 @@
 writes data/jobs/train.jsonl (320) and data/jobs/heldout.jsonl (80), stratified over
 78 trade x county x difficulty cells (36 v1 + 42 v2 pool cells) and the 6 task types (incl. portfolio).
 """
+
 from __future__ import annotations
 
 import argparse

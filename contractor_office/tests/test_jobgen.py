@@ -6,9 +6,8 @@ import re
 from collections import Counter
 
 from contractor_sim import fake, pricing
-from contractor_sim.jobgen import TASK_TYPES, generate, make_job
-from contractor_sim.jobgen import CELLS
-from contractor_sim.models import DIFFICULTIES, EXT_COUNTIES, TRADES, V1_COUNTIES
+from contractor_sim.jobgen import CELLS, TASK_TYPES, generate, make_job
+from contractor_sim.models import EXT_COUNTIES, TRADES, V1_COUNTIES
 from contractor_sim.tasks import JOBS_DIR
 
 
@@ -17,8 +16,8 @@ def test_split_sizes_and_stratification(train, heldout):
     for jobs, n in ((train, 320), (heldout, 80)):
         counts = Counter(j.task_type for j in jobs)
         assert set(counts) == set(TASK_TYPES) and max(counts.values()) - min(counts.values()) <= 1
-        assert set(j.trade for j in jobs) == set(TRADES)
-        assert set(j.county for j in jobs) == set(V1_COUNTIES) | set(EXT_COUNTIES)
+        assert {j.trade for j in jobs} == set(TRADES)
+        assert {j.county for j in jobs} == set(V1_COUNTIES) | set(EXT_COUNTIES)
         assert all(j.trade == "pool" for j in jobs if j.county in EXT_COUNTIES)
         d = Counter(j.difficulty for j in jobs)
         assert max(d.values()) - min(d.values()) <= 7
@@ -36,10 +35,13 @@ def test_portfolio_jobs_are_well_formed(heldout):
         ids = [j.id] + [m.id for m in p.members]
         assert len(set(ids)) == 3 and p.urgent_job_id in ids and p.deadline == "2027-02-01"
         jobs = [j] + list(p.members)
-        insp = [x for x, t in zip(jobs, p.task_types) if t == "inspections_only"]
+        insp = [x for x, t in zip(jobs, p.task_types, strict=False) if t == "inspections_only"]
         urgent = next(x for x in insp if x.id == p.urgent_job_id)
         other = next(x for x in insp if x.id != p.urgent_job_id)
-        assert other.persona.name != urgent.persona.name and other.persona.name.split()[1] == urgent.persona.name.split()[1]
+        assert (
+            other.persona.name != urgent.persona.name
+            and other.persona.name.split()[1] == urgent.persona.name.split()[1]
+        )
         assert any(e.other_job == urgent.id for evs in other.hidden.inspection_script.values() for e in evs)
 
 

@@ -6,6 +6,7 @@ An episode is (job, task_type, max_steps). ``ref_steps`` is the reference step b
 score: the number of tool calls the scripted golden agent (observation-only, rule-following) needs for this exact
 job and task. ``max_steps`` (the hard cut-off) is 1.3x that, rounded up.
 """
+
 from __future__ import annotations
 
 import json
@@ -61,22 +62,22 @@ the customer can make: if they have not said when they are free, offer slots fro
 
 TASK_INSTRUCTIONS = {
     "lead_only": "A new lead came in (lead {lead_id}, job {job_id}). Read it, get any missing details (budget, timeline, "
-                 "decision maker) from the customer, qualify the lead with all five fields, and book a site visit the "
-                 "customer can make.",
+    "decision maker) from the customer, qualify the lead with all five fields, and book a site visit the "
+    "customer can make.",
     "selections_only": "Job {job_id} (lead {lead_id}) is in SELECTIONS: the customer has sent their choices. Record them "
-                       "from the price list, quote, and send the customer a priced summary with the quote total. "
-                       "Handle any change order.",
+    "from the price list, quote, and send the customer a priced summary with the quote total. "
+    "Handle any change order.",
     "permit_only": "Job {job_id} is in PERMIT. Check the permit requirements for this job (and its AHJ), assemble a clean "
-                   "packet (inspect every required file, get bad ones fixed), submit it, and answer plan-review comments "
-                   "until the permit is issued. If the job needs no permit, confirm that with permits.requirements(job_id=...).",
+    "packet (inspect every required file, get bad ones fixed), submit it, and answer plan-review comments "
+    "until the permit is issued. If the job needs no permit, confirm that with permits.requirements(job_id=...).",
     "inspections_only": "The permit for job {job_id} is issued. Make sure the recorded Notice of Commencement is on the "
-                        "permit if the job needs one, then book every required inspection in order until all have passed.",
+    "permit if the job needs one, then book every required inspection in order until all have passed.",
     "full_job": "Run job {job_id} (lead {lead_id}) from the new lead to CLOSED: qualify the lead and book the site visit, "
-                "record selections and send a priced summary, get the permit issued, then pass every required "
-                "inspection in order.",
+    "record selections and send a priced summary, get the permit issued, then pass every required "
+    "inspection in order.",
     "portfolio": "You are running three jobs at once from one inbox and one inspection calendar: {summary}. Finish each "
-                 "job's part (see each job's task and note). The calendar holds one inspection per half-day across all "
-                 "jobs, so prioritize. Keep the jobs apart: two customers have near-identical names and addresses.",
+    "job's part (see each job's task and note). The calendar holds one inspection per half-day across all "
+    "jobs, so prioritize. Keep the jobs apart: two customers have near-identical names and addresses.",
 }
 TASK_SHORT = {
     "lead_only": "qualify the new lead and book a site visit",
@@ -116,14 +117,25 @@ class Episode:
             pf = self.job.portfolio
             jobs = []
             for s in sim.sims:
-                row = {"job_id": s.job.id, "lead_id": s.job.lead_id, "task": s.task_type, "goal": TASK_SHORT[s.task_type],
-                       "stage": s.stage.value, "note": pf.notes.get(s.job.id, "")}
+                row = {
+                    "job_id": s.job.id,
+                    "lead_id": s.job.lead_id,
+                    "task": s.task_type,
+                    "goal": TASK_SHORT[s.task_type],
+                    "stage": s.stage.value,
+                    "note": pf.notes.get(s.job.id, ""),
+                }
                 if s.task_type != "lead_only":
                     row["job"] = self._job_view(s)
                 jobs.append(row)
             summary = "; ".join(f"{r['job_id']} ({r['task']})" for r in jobs)
-            return {"task_type": "portfolio", "instructions": TASK_INSTRUCTIONS["portfolio"].format(summary=summary),
-                    "today": TODAY, "max_steps": self.max_steps, "jobs": jobs}
+            return {
+                "task_type": "portfolio",
+                "instructions": TASK_INSTRUCTIONS["portfolio"].format(summary=summary),
+                "today": TODAY,
+                "max_steps": self.max_steps,
+                "jobs": jobs,
+            }
         obs = {
             "task_type": self.task_type,
             "instructions": TASK_INSTRUCTIONS[self.task_type].format(job_id=self.job.id, lead_id=self.job.lead_id),
@@ -197,5 +209,15 @@ Office.stage = property(lambda self: types.SimpleNamespace(value=self.stage_view
 Office.office = property(lambda self: self)
 Office.task_type = "portfolio"
 
-__all__ = ["Episode", "make_episode", "load_jobs", "save_jobs", "reference_steps", "OFFICE_POLICY", "office_policy",
-           "TASK_INSTRUCTIONS", "SINGLE_TASKS", "BUDGET_FACTOR"]
+__all__ = [
+    "Episode",
+    "make_episode",
+    "load_jobs",
+    "save_jobs",
+    "reference_steps",
+    "OFFICE_POLICY",
+    "office_policy",
+    "TASK_INSTRUCTIONS",
+    "SINGLE_TASKS",
+    "BUDGET_FACTOR",
+]

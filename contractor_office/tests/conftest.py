@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """Shared fixtures and helpers."""
+
 from __future__ import annotations
 
 import sys
@@ -32,8 +33,15 @@ def sim_for(trade="pool", county="alachua", difficulty="easy", task="full_job", 
 
 
 def clean_overrides(**hidden):
-    base = {"doc_status": {}, "reviewer_flags": {}, "inspection_script": {}, "missing_inspection_type": None,
-            "change_order": None, "portal_wrong_account": False, "hoa_resubmission": False}
+    base = {
+        "doc_status": {},
+        "reviewer_flags": {},
+        "inspection_script": {},
+        "missing_inspection_type": None,
+        "change_order": None,
+        "portal_wrong_account": False,
+        "hoa_resubmission": False,
+    }
     base.update(hidden)
     return {"hidden": base}
 
@@ -63,10 +71,14 @@ def site_slot(sim):
 
 def to_inspections(sim):
     """Drive a permit_only/full_job sim to an issued permit using the public tools (clean jobs)."""
-    req = sim.call("permits.requirements", {"county": sim.county, "trade": sim.trade, "value": sim.value, "job_id": sim.job.id})["result"]
+    req = sim.call(
+        "permits.requirements", {"county": sim.county, "trade": sim.trade, "value": sim.value, "job_id": sim.job.id}
+    )["result"]
     docs = {d["doc_type"]: d["doc_id"] for d in sim.call("docs.list", {"job_id": sim.job.id})["result"]["docs"]}
     for d in req["documents"]:
         if d["applies"]:
-            sim.call("permits.attach", {"job_id": sim.job.id, "doc_id": docs[d["doc_type"]], "doc_type": d["doc_type"]})
+            sim.call(
+                "permits.attach", {"job_id": sim.job.id, "doc_id": docs[d["doc_type"]], "doc_type": d["doc_type"]}
+            )
     approve(sim, "permits.submit")
     return sim.call("permits.submit", {"job_id": sim.job.id})["result"]

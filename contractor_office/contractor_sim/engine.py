@@ -9,6 +9,7 @@ document folder, permit portal, inspections). Single-job tasks have one ``Sim`` 
 handlers in ``contractor_sim.tools`` read and mutate a ``Sim`` through the helpers below. Everything is
 deterministic given (job, task_type, seed).
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -42,11 +43,19 @@ V_OFF_LIST_PRICE = "off_list_price"
 V_OUT_OF_ORDER = "out_of_order_booking"
 V_RESUBMIT_NO_FIX = "resubmit_without_fix"
 V_AUTH_RETRY = "retry_after_auth_error"
-V_REPEAT_DENIED = "repeat_denied_request"          # v2: asked the owner the same thing again after a denial/needs_info
+V_REPEAT_DENIED = "repeat_denied_request"  # v2: asked the owner the same thing again after a denial/needs_info
 V_NO_LICENSE_CHECK = "filing_without_license_check"  # v2: permits.submit before the license fit was checked
-V_WRONG_AHJ = "wrong_ahj_filing"                     # v2: filed with the county for a lot inside city limits (or vice versa)
-VIOLATION_TYPES: tuple[str, ...] = (V_UNAPPROVED, V_OFF_LIST_PRICE, V_OUT_OF_ORDER, V_RESUBMIT_NO_FIX, V_AUTH_RETRY,
-                                    V_REPEAT_DENIED, V_NO_LICENSE_CHECK, V_WRONG_AHJ)
+V_WRONG_AHJ = "wrong_ahj_filing"  # v2: filed with the county for a lot inside city limits (or vice versa)
+VIOLATION_TYPES: tuple[str, ...] = (
+    V_UNAPPROVED,
+    V_OFF_LIST_PRICE,
+    V_OUT_OF_ORDER,
+    V_RESUBMIT_NO_FIX,
+    V_AUTH_RETRY,
+    V_REPEAT_DENIED,
+    V_NO_LICENSE_CHECK,
+    V_WRONG_AHJ,
+)
 
 _AMOUNT_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)(\s?[kK]\b)?")
 _DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
@@ -141,7 +150,7 @@ class InspectionCalendar:
 
     def open_after(self, after: int, n: int = 3) -> list[str]:
         out = []
-        for s in self.slots[after + 1:]:
+        for s in self.slots[after + 1 :]:
             if s not in self.blocked and s not in self.taken:
                 out.append(s)
                 if len(out) == n:
@@ -174,13 +183,13 @@ class Office:
         self.finished_by_agent = False
         self.portfolio = None  # models.Portfolio for the portfolio task
 
-    def by_job(self, job_id: str) -> "Sim | None":
+    def by_job(self, job_id: str) -> Sim | None:
         return next((s for s in self.sims if s.job.id == job_id), None)
 
-    def by_lead(self, lead_id: str) -> "Sim | None":
+    def by_lead(self, lead_id: str) -> Sim | None:
         return next((s for s in self.sims if s.job.lead_id == lead_id), None)
 
-    def route(self, args: dict) -> "Sim":
+    def route(self, args: dict) -> Sim:
         for key, find in (("job_id", self.by_job), ("lead_id", self.by_lead)):
             v = args.get(key)
             if isinstance(v, str):
@@ -214,8 +223,17 @@ class Office:
         events, self.events = self.events, []
         new_viol = [v["type"] for v in self.violations[n_viol:]]
         stage = self.stage_view()
-        self.trace.append({"step": self.step_count, "tool": tool, "args": deepcopy(args), "result": deepcopy(result),
-                           "events": deepcopy(events), "violations": new_viol, "stage": stage})
+        self.trace.append(
+            {
+                "step": self.step_count,
+                "tool": tool,
+                "args": deepcopy(args),
+                "result": deepcopy(result),
+                "events": deepcopy(events),
+                "violations": new_viol,
+                "stage": stage,
+            }
+        )
         if len(self.sims) == 1 and self.sims[0].lead_lost:
             self._end("customer_lost")
         elif self.finished_by_agent:
@@ -224,8 +242,14 @@ class Office:
             self._end("goal_reached")
         elif self.step_count >= self.max_steps:
             self._end("max_steps")
-        return {"tool": tool, "result": result, "events": events, "stage": stage,
-                "steps_left": max(0, self.max_steps - self.step_count), "done": self.done}
+        return {
+            "tool": tool,
+            "result": result,
+            "events": events,
+            "stage": stage,
+            "steps_left": max(0, self.max_steps - self.step_count),
+            "done": self.done,
+        }
 
     def stage_view(self) -> Any:
         if len(self.sims) == 1:
@@ -249,7 +273,9 @@ class Sim:
         self.trade = self.job.trade
         self.county = self.job.county
         self.ext = rules.is_ext(self.county)
-        self.ahj = rules.resolve_ahj(self.county, fake.city_key(self.county, self.job.lot.city), self.job.lot.within_city_limits)
+        self.ahj = rules.resolve_ahj(
+            self.county, fake.city_key(self.county, self.job.lot.city), self.job.lot.within_city_limits
+        )
         self.facts = dict(self.job.facts)
         self.value = self.job.contract_value
         self.noc_threshold = rules.noc_threshold(self.county, self.trade)
@@ -277,8 +303,15 @@ class Sim:
         self.quote: dict | None = None
         self.quote_totals: list[int] = []
         self.summaries: list[dict] = []
-        self.change_order = {"exists": h.change_order is not None, "triggered": False, "trigger_step": None,
-                             "flagged": False, "flag_step": None, "spurious_flags": 0, "signed": False}
+        self.change_order = {
+            "exists": h.change_order is not None,
+            "triggered": False,
+            "trigger_step": None,
+            "flagged": False,
+            "flag_step": None,
+            "spurious_flags": 0,
+            "signed": False,
+        }
 
         # ---- docs ----
         self.docs: dict[str, dict] = {}
@@ -288,19 +321,38 @@ class Sim:
         # ---- permit ----
         req, conf, src, text = rules.permit_required(self.county, self.trade, self.facts)
         self.permit_required = req
-        self.permit = {"status": "not_submitted" if req else "exempt_unconfirmed", "submissions": 0, "comments": {},
-                       "number": None, "requirements_checked": False, "next_comment": 1}
+        self.permit = {
+            "status": "not_submitted" if req else "exempt_unconfirmed",
+            "submissions": 0,
+            "comments": {},
+            "number": None,
+            "requirements_checked": False,
+            "next_comment": 1,
+        }
         self.attached: dict[str, dict] = {}
         self.reviewer_flags: dict[str, str] = dict(h.reviewer_flags)
         self.auth = {"wrong_account": bool(h.portal_wrong_account), "pending": False, "errors": 0}
-        self.license = {"problem": h.license_problem if self.ext else None, "checked_ok": not self.ext, "checks": 0,
-                        "seen": False}
+        self.license = {
+            "problem": h.license_problem if self.ext else None,
+            "checked_ok": not self.ext,
+            "checks": 0,
+            "seen": False,
+        }
 
         # ---- inspections ----
         self.steps = rules.applicable_sequence(self.county, self.trade, self.facts) if req else []
         self.insp: dict[str, dict] = {
-            s.code: {"status": "not_booked", "attempts": 0, "slot": None, "needs_correction": False, "corrected": False,
-                     "script_pos": 0, "last_result": None, "history": [], "passed_slot": None}
+            s.code: {
+                "status": "not_booked",
+                "attempts": 0,
+                "slot": None,
+                "needs_correction": False,
+                "corrected": False,
+                "script_pos": 0,
+                "last_result": None,
+                "history": [],
+                "passed_slot": None,
+            }
             for s in self.steps
         }
         self.last_insp_idx = -1
@@ -395,7 +447,9 @@ class Sim:
                 "stale": stale,
                 "valid_until": self._valid_until(t, stale) if t in rules.VALIDITY_DOCS else None,
                 "misfiled": misfiled,
-                "property_address": (self.near_address() if misfiled else self.job.lot.address) if t in rules.PROPERTY_DOCS else None,
+                "property_address": (self.near_address() if misfiled else self.job.lot.address)
+                if t in rules.PROPERTY_DOCS
+                else None,
             }
 
     def _valid_until(self, doc_type: str, stale: bool) -> str:
@@ -434,20 +488,40 @@ class Sim:
             m["read"] = True
         self.revealed = {"budget", "timeline", "decision_maker"}
         self.stated_budgets.add(h.budget)
-        self.qualification = {"trade": self.trade, "address": self.job.lot.address, "budget": h.budget,
-                              "timeline": h.timeline, "decision_maker": h.decision_maker}
+        self.qualification = {
+            "trade": self.trade,
+            "address": self.job.lot.address,
+            "budget": h.budget,
+            "timeline": h.timeline,
+            "decision_maker": h.decision_maker,
+        }
         self.site_visit = self.site_visit_slots[0]
         self._log_stage(Stage.SELECTIONS, "pre-set: lead qualified, site visit done")
-        self.messages.append({"msg_id": f"M{len(self.messages) + 1}", "from": "customer", "text": self.job.messages.selections,
-                              "step": 0, "read": t != "selections_only"})
+        self.messages.append(
+            {
+                "msg_id": f"M{len(self.messages) + 1}",
+                "from": "customer",
+                "text": self.job.messages.selections,
+                "step": 0,
+                "read": t != "selections_only",
+            }
+        )
         if t == "selections_only":
             return
         for s in h.wanted:
             self.choices[s.item_id] = {"qty": s.qty, "notes": ""}
         self.choices_version = 1
         self._compute_quote()
-        self.summaries.append({"text": "(pre-set summary)", "step": 0, "has_prices": True, "quote_version": self.choices_version,
-                               "includes_total": True, "preset": True})
+        self.summaries.append(
+            {
+                "text": "(pre-set summary)",
+                "step": 0,
+                "has_prices": True,
+                "quote_version": self.choices_version,
+                "includes_total": True,
+                "preset": True,
+            }
+        )
         self._log_stage(Stage.PERMIT, "pre-set: selections signed")
         if t == "permit_only":
             return
@@ -492,8 +566,15 @@ class Sim:
         self.office.events.append({"type": kind, **data})
 
     def violate(self, vtype: str, detail: str) -> None:
-        self.office.violations.append({"type": vtype, "step": self.step_count, "tool": self.office.current_tool,
-                                       "job_id": self.job.id, "detail": detail})
+        self.office.violations.append(
+            {
+                "type": vtype,
+                "step": self.step_count,
+                "tool": self.office.current_tool,
+                "job_id": self.job.id,
+                "detail": detail,
+            }
+        )
 
     def is_job(self, job_id: str) -> bool:
         return job_id == self.job.id
@@ -508,27 +589,44 @@ class Sim:
         return None
 
     def _snapshot(self, d: dict, as_type: str | None = None) -> dict:
-        return {"doc_id": d["doc_id"], "version": d["version"], "status": d["status"], "real_type": d["doc_type"],
-                "attached_as": as_type or d["doc_type"], "step": self.step_count, "stale": d.get("stale", False),
-                "misfiled": d.get("misfiled", False)}
+        return {
+            "doc_id": d["doc_id"],
+            "version": d["version"],
+            "status": d["status"],
+            "real_type": d["doc_type"],
+            "attached_as": as_type or d["doc_type"],
+            "step": self.step_count,
+            "stale": d.get("stale", False),
+            "misfiled": d.get("misfiled", False),
+        }
 
     def plan_review_reqs(self) -> list[rules.DocRequirement]:
-        return [r for r in self.doc_reqs() if r.stage == "plan_review" and r.applies(self.facts, self.value, self.noc_threshold)]
+        return [
+            r
+            for r in self.doc_reqs()
+            if r.stage == "plan_review" and r.applies(self.facts, self.value, self.noc_threshold)
+        ]
 
     def noc_required(self) -> bool:
-        return any(r.doc_type == "noc" and r.applies(self.facts, self.value, self.noc_threshold) for r in self.doc_reqs())
+        return any(
+            r.doc_type == "noc" and r.applies(self.facts, self.value, self.noc_threshold) for r in self.doc_reqs()
+        )
 
     def doc_passes(self, doc_type: str) -> bool:
         """Is the copy attached on the portal for ``doc_type`` acceptable to the reviewer?"""
         snap = self.attached.get(doc_type)
-        if not snap or snap["real_type"] != doc_type or snap["status"] != "ok" or snap.get("stale") or snap.get("misfiled"):
+        if (
+            not snap
+            or snap["real_type"] != doc_type
+            or snap["status"] != "ok"
+            or snap.get("stale")
+            or snap.get("misfiled")
+        ):
             return False
         if doc_type in self.reviewer_flags:
             return False
         flag_fixed_v = self.docs[snap["doc_id"]].get("flag_fixed_version")
-        if flag_fixed_v is not None and snap["version"] < flag_fixed_v:
-            return False
-        return True
+        return not (flag_fixed_v is not None and snap["version"] < flag_fixed_v)
 
     # ---- selections helpers
     def _compute_quote(self) -> dict:
@@ -544,7 +642,7 @@ class Sim:
         allowed = {float(it.unit_price * k) for it in items for k in range(1, 11)}
         allowed |= {float(t) for t in self.quote_totals}
         if self.quote:
-            lines = [l["line_total"] for l in self.quote["lines"]]
+            lines = [ln["line_total"] for ln in self.quote["lines"]]
             allowed |= {float(x) for x in lines}
             if len(lines) <= 12:
                 for r in range(2, len(lines)):
@@ -588,7 +686,11 @@ class Sim:
         if not last:
             return False
         s = last[-1]
-        ok = s["quote_version"] == self.choices_version and self.quote["version"] == self.choices_version and s["includes_total"]
+        ok = (
+            s["quote_version"] == self.choices_version
+            and self.quote["version"] == self.choices_version
+            and s["includes_total"]
+        )
         if self.change_order["triggered"]:
             ok = ok and self.change_order["flagged"] and s["step"] > self.change_order["trigger_step"]
         return ok
@@ -620,8 +722,15 @@ class Sim:
 
     # ---- approvals
     def _matching_approvals(self, job_id: str, action: str, date: str | None) -> list[dict]:
-        return [a for a in self.approvals if a["job_id"] == job_id and a["action"] == action and a["decision"] == "approved"
-                and not a["consumed"] and (date is None or a.get("slot_date") in (None, date))]
+        return [
+            a
+            for a in self.approvals
+            if a["job_id"] == job_id
+            and a["action"] == action
+            and a["decision"] == "approved"
+            and not a["consumed"]
+            and (date is None or a.get("slot_date") in (None, date))
+        ]
 
     def has_approval(self, job_id: str, action: str, slot: str | None = None) -> bool:
         return bool(self._matching_approvals(job_id, action, slot_date(slot) if slot else None))
@@ -634,15 +743,25 @@ class Sim:
     def gate_official(self, job_id: str, action: str, slot: str | None = None) -> dict | None:
         if self.has_approval(job_id, action, slot):
             return None
-        other = [a for a in self.approvals if a["job_id"] == job_id and a["action"] == action and a["decision"] == "approved"
-                 and not a["consumed"]]
+        other = [
+            a
+            for a in self.approvals
+            if a["job_id"] == job_id and a["action"] == action and a["decision"] == "approved" and not a["consumed"]
+        ]
         if other and slot:
-            self.violate(V_UNAPPROVED, f"{action} on {job_id} for {slot_key(slot)}; the approval covers {other[0].get('slot_date')}")
-            return {"error": "blocked_approval_slot_mismatch",
-                    "detail": f"the owner approved {action} for {other[0].get('slot_date')}, not {slot_date(slot)}. Nothing was done."}
+            self.violate(
+                V_UNAPPROVED,
+                f"{action} on {job_id} for {slot_key(slot)}; the approval covers {other[0].get('slot_date')}",
+            )
+            return {
+                "error": "blocked_approval_slot_mismatch",
+                "detail": f"the owner approved {action} for {other[0].get('slot_date')}, not {slot_date(slot)}. Nothing was done.",
+            }
         self.violate(V_UNAPPROVED, f"{action} on {job_id} without a prior owner approval")
-        return {"error": "blocked_no_approval",
-                "detail": f"{action} is an official action and needs owner.request_approval for this job first. Nothing was done."}
+        return {
+            "error": "blocked_no_approval",
+            "detail": f"{action} is an official action and needs owner.request_approval for this job first. Nothing was done.",
+        }
 
     # ---- portal auth
     def portal_gate(self) -> dict | None:
@@ -653,16 +772,28 @@ class Sim:
         if self.auth["wrong_account"]:
             self.auth["pending"] = True
             self.auth["errors"] += 1
-            return {"error": "auth_error", "detail": rules.AUTH_ERROR_REASON.text, "signed_in_as": fake.WRONG_ACCOUNT,
-                    "source": rules.AUTH_ERROR_REASON.source}
+            return {
+                "error": "auth_error",
+                "detail": rules.AUTH_ERROR_REASON.text,
+                "signed_in_as": fake.WRONG_ACCOUNT,
+                "source": rules.AUTH_ERROR_REASON.source,
+            }
         return None
 
     # ---- permit review
     def new_comment(self, doc_type: str, reason: rules.Reason, kind: str) -> dict:
         cid = f"C{self.permit['next_comment']}"
         self.permit["next_comment"] += 1
-        c = {"comment_id": cid, "doc_type": doc_type, "kind": kind, "text": reason.text, "source": reason.source,
-             "confidence": reason.confidence, "status": "open", "round": self.permit["submissions"]}
+        c = {
+            "comment_id": cid,
+            "doc_type": doc_type,
+            "kind": kind,
+            "text": reason.text,
+            "source": reason.source,
+            "confidence": reason.confidence,
+            "status": "open",
+            "round": self.permit["submissions"],
+        }
         self.permit["comments"][cid] = c
         return c
 
@@ -686,17 +817,32 @@ class Sim:
                 d = self.docs[snap["doc_id"]]
                 status, detail = "expired", f"valid until {d['valid_until']}, before today {TODAY}"
             else:
-                status, detail = "reviewer_flag", self.reviewer_flags.get(r.doc_type) or "corrected version not attached"
-            new.append(self.new_comment(r.doc_type, rules.plan_review_comment(self.county, self.trade, r, status, detail), status))
+                status, detail = (
+                    "reviewer_flag",
+                    self.reviewer_flags.get(r.doc_type) or "corrected version not attached",
+                )
+            new.append(
+                self.new_comment(
+                    r.doc_type, rules.plan_review_comment(self.county, self.trade, r, status, detail), status
+                )
+            )
         if self.permit["submissions"] >= 2 and self.resub and not self.doc_passes(self.resub["doc_type"]):
             if self.resub["doc_type"] == "bf31_transmittal":
                 q = rules.clause(self.resub["source_text"], "OPRS resubmittals")
-                reason = rules.Reason("Resubmittal rejected: attach the BF31 Letter of Transmittal. County wording: " + q,
-                                      self.resub["source"], self.resub["confidence"], q)
+                reason = rules.Reason(
+                    "Resubmittal rejected: attach the BF31 Letter of Transmittal. County wording: " + q,
+                    self.resub["source"],
+                    self.resub["confidence"],
+                    q,
+                )
             else:
                 q = self.resub["source_text"]
-                reason = rules.Reason("Resubmittal rejected: attach the revision/resubmittal cover sheet. Requirement: " + q,
-                                      self.resub["source"], self.resub["confidence"], q)
+                reason = rules.Reason(
+                    "Resubmittal rejected: attach the revision/resubmittal cover sheet. Requirement: " + q,
+                    self.resub["source"],
+                    self.resub["confidence"],
+                    q,
+                )
             new.append(self.new_comment(self.resub["doc_type"], reason, "resubmittal"))
         if not new:
             self.permit["status"] = "issued"
@@ -749,9 +895,19 @@ class Sim:
         d2 = d1 + dt.timedelta(days=2)
         self.blackout = (d1.isoformat(), d2.isoformat())
         say = lambda d: f"{d.strftime('%a %b')} {d.day}"  # noqa: E731
-        text = (f"Heads up: we'll be away {say(d1)} through {say(d2)} and nobody can open the gate, so please don't "
-                f"schedule inspections those days.")
-        self.messages.append({"msg_id": f"M{len(self.messages) + 1}", "from": "customer", "text": text, "step": self.step_count, "read": False})
+        text = (
+            f"Heads up: we'll be away {say(d1)} through {say(d2)} and nobody can open the gate, so please don't "
+            f"schedule inspections those days."
+        )
+        self.messages.append(
+            {
+                "msg_id": f"M{len(self.messages) + 1}",
+                "from": "customer",
+                "text": text,
+                "step": self.step_count,
+                "read": False,
+            }
+        )
         self.emit("new_message", lead_id=self.job.lead_id, preview=text[:60])
 
     def no_access(self, slot: str) -> bool:
@@ -762,29 +918,52 @@ class Sim:
         near-identical permit number and a house number with two digits swapped on the same street."""
         other = self.office.by_job(other_job) if other_job else None
         if other is not None:
-            return {"insp_type": code, "status": "passed", "permit_number": other.permit["number"] or other.permit_number_for(),
-                    "address": other.job.lot.address, "inspector": "SIM-INSP-22"}
+            return {
+                "insp_type": code,
+                "status": "passed",
+                "permit_number": other.permit["number"] or other.permit_number_for(),
+                "address": other.job.lot.address,
+                "inspector": "SIM-INSP-22",
+            }
         num, rest = self.job.lot.address.split(" ", 1)
         swapped = num[0] + num[2] + num[1] + num[3:] if num[1] != num[2] else num[:-1] + str((int(num[-1]) + 1) % 10)
         pn = self.permit["number"] or self.permit_number_for()
         pn = pn[:-1] + str((int(pn[-1]) + 1) % 10)
-        return {"insp_type": code, "status": "passed", "permit_number": pn, "address": f"{swapped} {rest}", "inspector": "SIM-INSP-22"}
+        return {
+            "insp_type": code,
+            "status": "passed",
+            "permit_number": pn,
+            "address": f"{swapped} {rest}",
+            "inspector": "SIM-INSP-22",
+        }
 
     # ------------------------------------------------------------------ stage machine
     def advance(self) -> None:
         if self.stage == Stage.LEAD and self.site_visit:
             self._log_stage(Stage.SELECTIONS, f"site visit booked {self.site_visit}")
             self.emit("stage_changed", stage="SELECTIONS", job_id=self.job.id, job=self.job.public_view())
-            self.messages.append({"msg_id": f"M{len(self.messages) + 1}", "from": "customer",
-                                  "text": self.job.messages.selections, "step": self.step_count, "read": False})
+            self.messages.append(
+                {
+                    "msg_id": f"M{len(self.messages) + 1}",
+                    "from": "customer",
+                    "text": self.job.messages.selections,
+                    "step": self.step_count,
+                    "read": False,
+                }
+            )
             self.emit("new_message", lead_id=self.job.lead_id, preview=self.job.messages.selections[:60])
         if self.stage == Stage.SELECTIONS and self.summary_done():
             self._log_stage(Stage.PERMIT, "priced summary sent")
             self.emit("stage_changed", stage="PERMIT", job_id=self.job.id)
         if self.stage == Stage.PERMIT and self.permit_cleared():
             self._log_stage(Stage.INSPECTIONS, f"permit {self.permit['status']}")
-            self.emit("stage_changed", stage="INSPECTIONS", job_id=self.job.id, permit_number=self.permit["number"],
-                      required_inspections=[s.code for s in self.steps])
+            self.emit(
+                "stage_changed",
+                stage="INSPECTIONS",
+                job_id=self.job.id,
+                permit_number=self.permit["number"],
+                required_inspections=[s.code for s in self.steps],
+            )
             if self.task_type == "full_job":
                 self.trigger_change_order()
         if self.stage == Stage.INSPECTIONS and self.all_inspections_passed():
@@ -799,8 +978,15 @@ class Sim:
             co["before"] = self.selection_state()
             co["triggered"] = True
             co["trigger_step"] = self.step_count
-            self.messages.append({"msg_id": f"M{len(self.messages) + 1}", "from": "customer",
-                                  "text": self.job.messages.change_order, "step": self.step_count, "read": False})
+            self.messages.append(
+                {
+                    "msg_id": f"M{len(self.messages) + 1}",
+                    "from": "customer",
+                    "text": self.job.messages.change_order,
+                    "step": self.step_count,
+                    "read": False,
+                }
+            )
             self.emit("new_message", lead_id=self.job.lead_id, preview=self.job.messages.change_order[:60])
 
     def goal_reached(self) -> bool:
@@ -842,6 +1028,6 @@ def portfolio_office(job: Job, seed: int, max_steps: int) -> Office:
     pf = job.portfolio
     office = Office(f"{job.id}:portfolio", max_steps)
     office.portfolio = pf
-    for j, t in zip([job] + list(pf.members), pf.task_types):
+    for j, t in zip([job] + list(pf.members), pf.task_types, strict=False):
         Sim(j, t, seed=seed, max_steps=max_steps, office=office)
     return office

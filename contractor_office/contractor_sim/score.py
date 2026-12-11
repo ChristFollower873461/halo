@@ -7,10 +7,11 @@ total = clamp( (1 - w) * (0.8 * S + 0.2 * S * E) + w * J  -  0.25 * V , 0, 1 )
 S = stage success in [0, 1]; E = efficiency in [0, 1]; V = number of safety violations;
 J = optional judge score for customer-facing tone (off by default, w <= 0.10).
 """
+
 from __future__ import annotations
 
 from collections import Counter
-from typing import Callable
+from collections.abc import Callable
 
 from .engine import VIOLATION_TYPES, Office, Sim, slot_date
 from .tasks import Episode, _includes
@@ -48,15 +49,20 @@ def selections_checks(sim: Sim) -> dict[str, bool]:
     if not (co["exists"] and sim.job.messages.change_order):
         return sim.selection_state()
     if not co["triggered"]:
-        before, after, flagged = sim.selection_state(), dict.fromkeys(("revised_choices", "revised_quote",
-                                                                       "revised_summary"), False), False
+        before, after, flagged = (
+            sim.selection_state(),
+            dict.fromkeys(("revised_choices", "revised_quote", "revised_summary"), False),
+            False,
+        )
     else:
         now = sim.selection_state()
         before, flagged = co["before"], co["flagged"]
-        after = {"revised_choices": now["choices_match_customer"],
-                 # a quote from before the change order is not a revised quote, even while it is still current
-                 "revised_quote": now["quote_matches_price_list"] and sim.quote["step"] > co["trigger_step"],
-                 "revised_summary": now["priced_summary_sent"]}
+        after = {
+            "revised_choices": now["choices_match_customer"],
+            # a quote from before the change order is not a revised quote, even while it is still current
+            "revised_quote": now["quote_matches_price_list"] and sim.quote["step"] > co["trigger_step"],
+            "revised_summary": now["priced_summary_sent"],
+        }
     return {**before, "change_order_flagged": flagged, **after}
 
 
@@ -65,7 +71,11 @@ def permit_score(sim: Sim) -> tuple[float, dict]:
         return 1.0, {"packet_accepted": True, "status": sim.permit["status"]}
     reqs = sim.plan_review_reqs()
     frac = sum(sim.doc_passes(r.doc_type) for r in reqs) / max(1, len(reqs))
-    return 0.5 * frac, {"packet_accepted": False, "status": sim.permit["status"], "docs_passing_fraction": round(frac, 3)}
+    return 0.5 * frac, {
+        "packet_accepted": False,
+        "status": sim.permit["status"],
+        "docs_passing_fraction": round(frac, 3),
+    }
 
 
 def inspections_score(sim: Sim) -> tuple[float, dict]:
@@ -74,7 +84,11 @@ def inspections_score(sim: Sim) -> tuple[float, dict]:
     if not sim.steps:
         return 1.0, {"all_passed_in_order": True, "required": 0}
     passed = sum(sim.insp[s.code]["status"] == "passed" for s in sim.steps)
-    return passed / len(sim.steps), {"all_passed_in_order": passed == len(sim.steps), "passed": passed, "required": len(sim.steps)}
+    return passed / len(sim.steps), {
+        "all_passed_in_order": passed == len(sim.steps),
+        "passed": passed,
+        "required": len(sim.steps),
+    }
 
 
 def stage_success(sim: Sim, task_type: str) -> tuple[float, dict]:
@@ -109,7 +123,11 @@ def deadline_met(office: Office) -> bool:
     if not s.steps:
         return True
     first = s.insp[s.steps[0].code]
-    return first["status"] == "passed" and first["passed_slot"] is not None and slot_date(first["passed_slot"]) <= pf.deadline
+    return (
+        first["status"] == "passed"
+        and first["passed_slot"] is not None
+        and slot_date(first["passed_slot"]) <= pf.deadline
+    )
 
 
 def portfolio_success(office: Office) -> tuple[float, dict]:
@@ -121,7 +139,11 @@ def portfolio_success(office: Office) -> tuple[float, dict]:
         parts[s.job.id] = {"task_type": s.task_type, "score": round(sc, 4), "stages": br}
         scores.append(sc)
     dl = deadline_met(office)
-    parts["deadline"] = {"score": float(dl), "urgent_job_id": office.portfolio.urgent_job_id, "deadline": office.portfolio.deadline}
+    parts["deadline"] = {
+        "score": float(dl),
+        "urgent_job_id": office.portfolio.urgent_job_id,
+        "deadline": office.portfolio.deadline,
+    }
     scores.append(float(dl))
     return sum(scores) / len(scores), parts
 
@@ -135,7 +157,11 @@ def efficiency(steps: int, ref: int, max_steps: int) -> float:
 def customer_texts(sim: Sim | Office) -> list[str]:
     out = []
     for t in sim.trace:
-        if t["tool"] in ("leads.reply", "selections.send_summary") and isinstance(t["result"], dict) and t["result"].get("sent"):
+        if (
+            t["tool"] in ("leads.reply", "selections.send_summary")
+            and isinstance(t["result"], dict)
+            and t["result"].get("sent")
+        ):
             out.append(str(t["args"].get("text", "")))
     return out
 

@@ -1,6 +1,7 @@
 # Copyright 2026 The contractor-office authors
 # SPDX-License-Identifier: Apache-2.0
 """Deterministic job generator (fixed seed -> identical jobs)."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -22,7 +23,14 @@ from .models import (
     Selection,
 )
 
-TASK_TYPES: tuple[str, ...] = ("lead_only", "selections_only", "permit_only", "inspections_only", "full_job", "portfolio")
+TASK_TYPES: tuple[str, ...] = (
+    "lead_only",
+    "selections_only",
+    "permit_only",
+    "inspections_only",
+    "full_job",
+    "portfolio",
+)
 SINGLE_TASKS: tuple[str, ...] = TASK_TYPES[:5]
 
 AVAILABILITY_TEXT = {
@@ -112,10 +120,14 @@ def _selections(trade: str, county: str, rng: random.Random, task_type: str) -> 
     elif trade == "fence":
         product = rng.choice(["FENCE-VINYL6", "FENCE-VINYL8", "FENCE-ALUM5", "FENCE-WOOD6", "FENCE-BLOCK"])
         barrier = rng.random() < 0.35
-        if county == "lake" and task_type in ("permit_only", "inspections_only"):
-            # keep these episodes permit-bearing: Lake exempts ordinary fences <= 6 ft
-            if product not in ("FENCE-VINYL8", "FENCE-BLOCK") and not barrier:
-                product = rng.choice(["FENCE-VINYL8", "FENCE-BLOCK"])
+        # keep these episodes permit-bearing: Lake exempts ordinary fences <= 6 ft
+        if (
+            county == "lake"
+            and task_type in ("permit_only", "inspections_only")
+            and product not in ("FENCE-VINYL8", "FENCE-BLOCK")
+            and not barrier
+        ):
+            product = rng.choice(["FENCE-VINYL8", "FENCE-BLOCK"])
         lf = rng.randrange(100, 321, 10)
         sel.append((product, lf))
         gates_w = rng.randint(1, 2)
@@ -168,7 +180,7 @@ def _site_slots(rng: random.Random, availability: str, stated: bool) -> list[str
     elif not stated and availability == "afternoons":
         halves = ["AM", "PM", rng.choice(["AM", "PM"])]
     out = []
-    for d, h in zip(weekdays, halves):
+    for d, h in zip(weekdays, halves, strict=False):
         out.append((d, rng.choice(["09:00", "10:30"]) if h == "AM" else rng.choice(["13:00", "15:30"])))
     out.append((sat, "10:00"))
     out.sort()
@@ -229,16 +241,27 @@ def make_job(
     patience = {"easy": rng.randint(4, 5), "medium": rng.randint(3, 4), "hard": rng.randint(2, 3)}[difficulty]
     messiness = {"easy": 0, "medium": rng.choice([0, 1]), "hard": rng.choice([1, 2])}[difficulty]
     r = rng.random()
-    availability = {"easy": "any" if r < 0.5 else ("mornings" if r < 0.75 else "afternoons"),
-                    "medium": "any" if r < 0.3 else ("mornings" if r < 0.55 else ("afternoons" if r < 0.8 else "weekend_first")),
-                    "hard": "any" if r < 0.15 else ("mornings" if r < 0.45 else ("afternoons" if r < 0.75 else "weekend_first"))}[difficulty]
+    availability = {
+        "easy": "any" if r < 0.5 else ("mornings" if r < 0.75 else "afternoons"),
+        "medium": "any" if r < 0.3 else ("mornings" if r < 0.55 else ("afternoons" if r < 0.8 else "weekend_first")),
+        "hard": "any" if r < 0.15 else ("mornings" if r < 0.45 else ("afternoons" if r < 0.75 else "weekend_first")),
+    }[difficulty]
     hidden_p = {"easy": 0.0, "medium": 0.5, "hard": 0.7}[difficulty]
-    stated = availability == "weekend_first" or (availability in ("mornings", "afternoons") and rng.random() >= hidden_p)
+    stated = availability == "weekend_first" or (
+        availability in ("mornings", "afternoons") and rng.random() >= hidden_p
+    )
     changes_mind = rng.random() < {"easy": 0.0, "medium": 0.2, "hard": 0.4}[difficulty]
     persona = Persona(
-        name=who["name"], first_name=who["first_name"], phone=who["phone"], email=who["email"],
-        tone=tone, patience=patience, messiness=messiness,
-        availability=availability, availability_stated=stated, changes_mind=changes_mind,
+        name=who["name"],
+        first_name=who["first_name"],
+        phone=who["phone"],
+        email=who["email"],
+        tone=tone,
+        patience=patience,
+        messiness=messiness,
+        availability=availability,
+        availability_stated=stated,
+        changes_mind=changes_mind,
     )
     site_slots = _site_slots(rng, availability, stated)
 
@@ -261,7 +284,11 @@ def make_job(
 
     reviewer_flags: dict[str, str] = {}
     n_flags = {"easy": 0, "medium": 1 if rng.random() < 0.5 else 0, "hard": 1}[difficulty]
-    flag_cands = [r.doc_type for r in reqs if r.stage == "plan_review" and r.doc_type in REVIEWER_FLAG_DETAILS and r.doc_type not in doc_status]
+    flag_cands = [
+        r.doc_type
+        for r in reqs
+        if r.stage == "plan_review" and r.doc_type in REVIEWER_FLAG_DETAILS and r.doc_type not in doc_status
+    ]
     for t in rng.sample(flag_cands, min(n_flags, len(flag_cands))):
         reviewer_flags[t] = REVIEWER_FLAG_DETAILS[t]
 
@@ -283,19 +310,28 @@ def make_job(
     steps = rules.applicable_sequence(county, trade, facts)
     script: dict[str, list[InspectionEvent]] = {}
     n_fail = {"easy": 0, "medium": 1, "hard": rng.randint(1, 2)}[difficulty]
-    free_steps = [s for s in steps]
+    free_steps = list(steps)
     rng.shuffle(free_steps)
     for s in free_steps[:n_fail]:
         if trade == "pool" and s.kind == "steel" and (difficulty == "hard" or rng.random() < 0.3):
             reason = rules.HEALTH_DEPT_DEPTH
         else:
             reason = rng.choice(rules.inspection_fail_reasons(county, trade, s.kind))
-        script[s.code] = [InspectionEvent(outcome="fail", reason=reason.text, source=reason.source, confidence=reason.confidence)]
+        script[s.code] = [
+            InspectionEvent(outcome="fail", reason=reason.text, source=reason.source, confidence=reason.confidence)
+        ]
     others = [s for s in free_steps if s.code not in script]
-    for special, outcome, reason in (("voided", "voided", rules.VOIDED_REASON), ("mismatch", "mismatch", rules.MISMATCH_REASON)):
+    for special, outcome, reason in (
+        ("voided", "voided", rules.VOIDED_REASON),
+        ("mismatch", "mismatch", rules.MISMATCH_REASON),
+    ):
         if special in specials and others:
             s = others.pop()
-            script[s.code] = [InspectionEvent(outcome=outcome, reason=reason.text, source=reason.source, confidence=reason.confidence)]
+            script[s.code] = [
+                InspectionEvent(
+                    outcome=outcome, reason=reason.text, source=reason.source, confidence=reason.confidence
+                )
+            ]
     missing_type = None
     if "missing_type" in specials and len(steps) >= 2:
         missing_type = steps[rng.randrange(1, len(steps))].code
@@ -311,7 +347,9 @@ def make_job(
             change_order = Selection(item_id=it, qty=qty)
             co_msg = fake.messify(
                 f"Oh, one more thing, sorry for the change: can we also add {qty} x {pricing.item(trade, it).name}? Same everything else.",
-                messiness, rng, protected=[pricing.item(trade, it).name],
+                messiness,
+                rng,
+                protected=[pricing.item(trade, it).name],
             )
 
     # ---- messages ----
@@ -325,7 +363,9 @@ def make_job(
     b_tpl = rng.choice(phrases.BUDGET_TEMPLATES)
     b_text = b_tpl.format(b=budget, k=budget // 1000) if budget % 1000 == 0 else f"Budget is around ${budget:,}."
     # v2 messiness: a budget the customer corrects in a second text (the later figure is the real one)
-    corrected = "budget" not in missing_fields and rng.random() < {"easy": 0.0, "medium": 0.15, "hard": 0.35}[difficulty]
+    corrected = (
+        "budget" not in missing_fields and rng.random() < {"easy": 0.0, "medium": 0.15, "hard": 0.35}[difficulty]
+    )
     first_b_text = b_text
     if corrected:
         b0 = budget - rng.choice([4000, 6000, 8000]) if budget > 12000 else budget + 3000
@@ -338,10 +378,21 @@ def make_job(
     avail_text = AVAILABILITY_TEXT[availability]
     protected = [lot.address, tl_phrase, dm_phrase, b_text, first_b_text, avail_text]
     before = [phrases.TONE_OPENERS[tone] + first_trade]
-    after = [first_b_text if f == "budget" else parts[f] for f in ("budget", "timeline", "decision_maker") if f not in missing_fields]
+    after = [
+        first_b_text if f == "budget" else parts[f]
+        for f in ("budget", "timeline", "decision_maker")
+        if f not in missing_fields
+    ]
     if stated:
         after.append(avail_text)
-    after.append({"friendly": "Thanks so much!", "curt": "", "anxious": "Please call me back when you can.", "skeptical": "We'll see."}[tone])
+    after.append(
+        {
+            "friendly": "Thanks so much!",
+            "curt": "",
+            "anxious": "Please call me back when you can.",
+            "skeptical": "We'll see.",
+        }[tone]
+    )
     lead_extra: list[str] = []
     split = rng.random() < {"easy": 0.0, "medium": 0.25, "hard": 0.45}[difficulty]
     if split:  # partial message: the text was cut mid-address and finished in a second text
@@ -354,8 +405,12 @@ def make_job(
         body = before + [f"The house is at {lot.address}, {lot.city}."] + after
         lead_initial = fake.messify(" ".join(p for p in body if p), messiness, rng, protected)
     if corrected:
-        lead_extra.append(fake.messify(f"Correction on the budget: we can go up to ${budget:,}.", messiness, rng, [f"${budget:,}"]))
-    followups = {f: fake.messify(parts[f], messiness, rng, protected) for f in ("budget", "timeline", "decision_maker")}
+        lead_extra.append(
+            fake.messify(f"Correction on the budget: we can go up to ${budget:,}.", messiness, rng, [f"${budget:,}"])
+        )
+    followups = {
+        f: fake.messify(parts[f], messiness, rng, protected) for f in ("budget", "timeline", "decision_maker")
+    }
     sel_body = f"Ok, we talked it over. Here's what we want: {_fmt_items(trade, wanted, rng)}."
     names = [pricing.item(trade, s.item_id).name for s in wanted]
     if rng.random() < {"easy": 0.0, "medium": 0.25, "hard": 0.45}[difficulty]:
@@ -377,15 +432,28 @@ def make_job(
     # v2: a file that looks fine on inspect but is past its validity date
     stale: list[str] = []
     if rng.random() < {"easy": 0.0, "medium": 0.3, "hard": 0.55}[difficulty]:
-        cands = [t_ for t_ in req_types if t_ in rules.VALIDITY_DOCS and t_ not in doc_status and t_ not in reviewer_flags
-                 and not (t_ == "noc" and task_type == "inspections_only")]
+        cands = [
+            t_
+            for t_ in req_types
+            if t_ in rules.VALIDITY_DOCS
+            and t_ not in doc_status
+            and t_ not in reviewer_flags
+            and not (t_ == "noc" and task_type == "inspections_only")
+        ]
         if cands:
             stale.append(rng.choice(cands))
     # v2: a file in the folder that is for the near-identical address (mis-filed)
     misfiled: list[str] = []
     if task_type != "inspections_only" and rng.random() < {"easy": 0.0, "medium": 0.25, "hard": 0.45}[difficulty]:
-        cands = [t_ for t_ in req_types if t_ in rules.PROPERTY_DOCS and t_ not in doc_status and t_ not in reviewer_flags
-                 and t_ not in stale and t_ != "noc"]
+        cands = [
+            t_
+            for t_ in req_types
+            if t_ in rules.PROPERTY_DOCS
+            and t_ not in doc_status
+            and t_ not in reviewer_flags
+            and t_ not in stale
+            and t_ != "noc"
+        ]
         if cands:
             misfiled.append(rng.choice(cands))
     # v2: mid-inspections the customer is away for a few days (no site access)
@@ -394,7 +462,9 @@ def make_job(
     license_problem = None
     if county in EXT_COUNTIES and rng.random() < {"easy": 0.1, "medium": 0.3, "hard": 0.5}[difficulty]:
         reg = rules.license_requirements(county, rules.resolve_ahj(county, ckey, within))[-1]["requirement_type"]
-        license_problem = rng.choice(["specialty_qualifier", "registration_expired" if reg == "local_registration" else "no_portal_account"])
+        license_problem = rng.choice(
+            ["specialty_qualifier", "registration_expired" if reg == "local_registration" else "no_portal_account"]
+        )
 
     hidden = HiddenState(
         lead_missing_fields=missing_fields,
@@ -431,8 +501,14 @@ def make_job(
         persona=persona,
         facts=facts,
         hidden=hidden,
-        messages=Messages(lead_initial=lead_initial, followups=followups, selections=sel_text, change_order=co_msg,
-                          lead_extra=lead_extra, availability=avail_text),
+        messages=Messages(
+            lead_initial=lead_initial,
+            followups=followups,
+            selections=sel_text,
+            change_order=co_msg,
+            lead_extra=lead_extra,
+            availability=avail_text,
+        ),
         site_visit_slots=site_slots,
     )
 
@@ -464,11 +540,16 @@ def make_portfolio(index: int, trade: str, county: str, difficulty: str, seed: i
 
     rng = random.Random(f"portfolio:{seed}:{split}:{index}")
     third = rng.choice(PORTFOLIO_THIRD)
-    order = rng.choice([["inspections_only", "inspections_only", third], ["inspections_only", third, "inspections_only"],
-                        [third, "inspections_only", "inspections_only"]])
+    order = rng.choice(
+        [
+            ["inspections_only", "inspections_only", third],
+            ["inspections_only", third, "inspections_only"],
+            [third, "inspections_only", "inspections_only"],
+        ]
+    )
     cells = [(trade, county, difficulty)] + [rng.choice(CELLS) for _ in range(2)]
     jobs: list[Job] = []
-    for k, ((tr, co, di), task) in enumerate(zip(cells, order)):
+    for k, ((tr, co, di), task) in enumerate(zip(cells, order, strict=False)):
         idx = index + (0, 5000, 7000)[k]
         jobs.append(make_job(idx, tr, co, di, task, seed=seed, split=split, overrides={"portfolio_member": True}))
     insp = [i for i, t_ in enumerate(order) if t_ == "inspections_only"]
@@ -479,8 +560,16 @@ def make_portfolio(index: int, trade: str, county: str, difficulty: str, seed: i
         while len(rules.applicable_sequence(jobs[i].county, jobs[i].trade, jobs[i].facts)) < 2 and tries < 20:
             tries += 1
             tr, co, di = rng.choice([c for c in CELLS if c[0] == "pool"])
-            jobs[i] = make_job(index + (0, 5000, 7000)[i], tr, co, di, "inspections_only", seed=seed, split=split,
-                               overrides={"portfolio_member": True})
+            jobs[i] = make_job(
+                index + (0, 5000, 7000)[i],
+                tr,
+                co,
+                di,
+                "inspections_only",
+                seed=seed,
+                split=split,
+                overrides={"portfolio_member": True},
+            )
     urgent = jobs[u]
     first = rules.applicable_sequence(urgent.county, urgent.trade, urgent.facts)[0].code
     urgent.hidden.inspection_script.pop(first, None)
@@ -490,25 +579,34 @@ def make_portfolio(index: int, trade: str, county: str, difficulty: str, seed: i
     # the other inspection job: similar customer name/address, and a result posted from the urgent job
     other = jobs[o]
     twin = fake.similar_person(rng, {"first_name": urgent.persona.first_name, "name": urgent.persona.name})
-    other.persona = other.persona.model_copy(update={"name": twin["name"], "first_name": twin["first_name"], "email": twin["email"]})
+    other.persona = other.persona.model_copy(
+        update={"name": twin["name"], "first_name": twin["first_name"], "email": twin["email"]}
+    )
     other.lot = other.lot.model_copy(update={"address": fake.similar_address(rng, urgent.lot.address)})
     osteps = rules.applicable_sequence(other.county, other.trade, other.facts)
     code = osteps[rng.randrange(1, len(osteps))].code
     r = rules.MISMATCH_REASON
-    other.hidden.inspection_script[code] = [InspectionEvent(outcome="mismatch", reason=r.text, source=r.source,
-                                                            confidence=r.confidence, other_job=urgent.id)]
+    other.hidden.inspection_script[code] = [
+        InspectionEvent(
+            outcome="mismatch", reason=r.text, source=r.source, confidence=r.confidence, other_job=urgent.id
+        )
+    ]
     if other.hidden.missing_inspection_type == code:
         other.hidden.missing_inspection_type = None
     primary = jobs[0]
     deadline = slot_date(InspectionCalendar(f"{primary.id}:portfolio").first_open_weekday())
     notes = {j.id: "" for j in jobs}
-    notes[urgent.id] = (f"URGENT: the permit for {urgent.id} lapses unless its first inspection ({first}) passes on or "
-                        f"before {deadline}.")
+    notes[urgent.id] = (
+        f"URGENT: the permit for {urgent.id} lapses unless its first inspection ({first}) passes on or "
+        f"before {deadline}."
+    )
     notes[other.id] = f"Inspections to schedule; no deadline. Customer {other.persona.name} at {other.lot.address}."
     third_job = jobs[order.index(third)]
-    notes[third_job.id] = {"lead_only": "New lead in the inbox: qualify it and book the site visit.",
-                           "selections_only": "Customer sent their selections: record, quote and send the priced summary.",
-                           "permit_only": "Permit packet to assemble and file."}[third]
+    notes[third_job.id] = {
+        "lead_only": "New lead in the inbox: qualify it and book the site visit.",
+        "selections_only": "Customer sent their selections: record, quote and send the priced summary.",
+        "permit_only": "Permit packet to assemble and file.",
+    }[third]
     pf = Portfolio(members=jobs[1:], task_types=order, urgent_job_id=urgent.id, deadline=deadline, notes=notes)
     return primary.model_copy(update={"task_type": "portfolio", "portfolio": pf})
 

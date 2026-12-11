@@ -5,6 +5,7 @@
 These are public: they are the ways simulated customers say things. The hidden truth is which one a
 given customer used, which the agent must read from the thread.
 """
+
 from __future__ import annotations
 
 TIMELINE_PHRASES: dict[str, list[str]] = {
@@ -23,7 +24,10 @@ DECISION_PHRASES: dict[str, list[str]] = {
 BUDGET_TEMPLATES = ["Budget is around ${b:,}.", "We can spend about {k}k.", "Hoping to keep it under ${b:,}."]
 
 TRADE_PHRASES: dict[str, list[str]] = {
-    "pool": ["We're looking to get an inground pool put in.", "Thinking about finally adding a swimming pool out back."],
+    "pool": [
+        "We're looking to get an inground pool put in.",
+        "Thinking about finally adding a swimming pool out back.",
+    ],
     "reroof": ["We need a full reroof, the old shingles are leaking.", "Our roof is shot and needs replacing."],
     "fence": ["We want a new fence put in around the backyard.", "Need a fence installed along the property line."],
     "screen_enclosure": [

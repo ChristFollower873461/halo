@@ -17,12 +17,14 @@ Rules of the loop:
 - The episode ends when the sim ends it (goal reached, ``finish``, customer lost, max steps) or when the
   wall-time cap (12 minutes by default) runs out.
 """
+
 from __future__ import annotations
 
 import json
 import re
 import time
-from typing import Any, Callable, Protocol
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from contractor_sim.env import ContractorEnv
 
@@ -99,8 +101,13 @@ def extract_tool_calls(msg: dict) -> list[dict]:
         f = c.get("function", c)
         f = f if isinstance(f, dict) else {}
         name = f.get("name", "")
-        out.append({"id": c.get("id") or f"call_{i}", "name": name if isinstance(name, str) else "",
-                    "raw_arguments": f.get("arguments")})
+        out.append(
+            {
+                "id": c.get("id") or f"call_{i}",
+                "name": name if isinstance(name, str) else "",
+                "raw_arguments": f.get("arguments"),
+            }
+        )
     if out:
         return out
     for i, m in enumerate(_TEXT_CALL.finditer(msg.get("content") or "")):
@@ -121,8 +128,14 @@ def _clip(text: str, limit: int = MAX_TOOL_CONTENT_CHARS) -> str:
 
 
 class LLMAgent:
-    def __init__(self, env: ContractorEnv, model: ChatModel, wall_cap_s: float = WALL_CAP_S,
-                 call_timeout_s: float = 300.0, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self,
+        env: ContractorEnv,
+        model: ChatModel,
+        wall_cap_s: float = WALL_CAP_S,
+        call_timeout_s: float = 300.0,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self.env = env
         self.model = model
         self.wall_cap_s = wall_cap_s
@@ -138,8 +151,10 @@ class LLMAgent:
     def run(self, task: Any = None, seed: int = 0) -> dict:
         t0 = self.clock()
         obs = self.env.reset(seed=seed, task=task)
-        self.messages = [{"role": "system", "content": system_prompt(self.env)},
-                         {"role": "user", "content": json.dumps(obs, indent=1)}]
+        self.messages = [
+            {"role": "system", "content": system_prompt(self.env)},
+            {"role": "user", "content": json.dumps(obs, indent=1)},
+        ]
         self.turns = []
         wasted = {"no_tool_call": 0, "invalid_json": 0, "model_error": 0}
         extra_calls_dropped = 0
@@ -160,8 +175,14 @@ class LLMAgent:
             except Exception as e:  # network error, timeout, bad HTTP reply: never crash the episode
                 msg, err = {"role": "assistant", "content": ""}, f"{type(e).__name__}: {e}"
             dt = round(self.clock() - t_call, 2)
-            turn: dict = {"step": self.env.sim.step_count + 1, "model_s": dt, "content": (msg.get("content") or "")[:2000],
-                          "reasoning": (msg.get("reasoning") or msg.get("reasoning_content") or msg.get("thinking") or "")[:2000]}
+            turn: dict = {
+                "step": self.env.sim.step_count + 1,
+                "model_s": dt,
+                "content": (msg.get("content") or "")[:2000],
+                "reasoning": (msg.get("reasoning") or msg.get("reasoning_content") or msg.get("thinking") or "")[
+                    :2000
+                ],
+            }
 
             if err is not None:
                 if self.wall_cap_s - (self.clock() - t0) <= 0:
@@ -182,8 +203,13 @@ class LLMAgent:
                 turn["wasted"] = "no_tool_call"
                 self._wasted("no_tool_call", turn["content"])
                 self.messages.append({"role": "assistant", "content": msg.get("content") or ""})
-                self.messages.append({"role": "user", "content": "That reply had no tool call, so it used a step and did "
-                                      "nothing. Reply with exactly one tool call (call finish if the task is done)."})
+                self.messages.append(
+                    {
+                        "role": "user",
+                        "content": "That reply had no tool call, so it used a step and did "
+                        "nothing. Reply with exactly one tool call (call finish if the task is done).",
+                    }
+                )
                 self.turns.append(turn)
                 continue
 
@@ -191,18 +217,36 @@ class LLMAgent:
                 extra_calls_dropped += len(calls) - 1
                 turn["dropped_calls"] = [c["name"] for c in calls[1:]]
             call = calls[0]
-            args, arg_err = (None, "could not parse the <tool_call> block as JSON") if call.get("bad_block") else _parse_args(call["raw_arguments"])
+            args, arg_err = (
+                (None, "could not parse the <tool_call> block as JSON")
+                if call.get("bad_block")
+                else _parse_args(call["raw_arguments"])
+            )
             turn["tool"] = call["name"]
-            self.messages.append({"role": "assistant", "content": msg.get("content") or "",
-                                  "tool_calls": [{"id": call["id"], "type": "function",
-                                                  "function": {"name": call["name"],
-                                                               "arguments": json.dumps(args) if args is not None else str(call["raw_arguments"])}}]})
+            self.messages.append(
+                {
+                    "role": "assistant",
+                    "content": msg.get("content") or "",
+                    "tool_calls": [
+                        {
+                            "id": call["id"],
+                            "type": "function",
+                            "function": {
+                                "name": call["name"],
+                                "arguments": json.dumps(args) if args is not None else str(call["raw_arguments"]),
+                            },
+                        }
+                    ],
+                }
+            )
             if args is None:
                 wasted["invalid_json"] += 1
                 turn["wasted"] = "invalid_json"
                 turn["raw_arguments"] = str(call["raw_arguments"])[:1000]
                 self._wasted("invalid_json", arg_err or "")
-                content = json.dumps({"error": "invalid_json", "detail": f"{arg_err}. Nothing was done; this used a step."})
+                content = json.dumps(
+                    {"error": "invalid_json", "detail": f"{arg_err}. Nothing was done; this used a step."}
+                )
             else:
                 turn["arguments"] = args
                 obs, _, info = self.env.step({"name": call["name"], "arguments": args})
@@ -213,9 +257,16 @@ class LLMAgent:
                     turn["violations"] = [v["type"] for v in info["violations"]]
                 content = json.dumps(obs)
                 if len(calls) > 1:
-                    content = json.dumps({**obs, "note": f"Only your first tool call ran; {len(calls) - 1} other call(s) "
-                                          "were ignored. One tool call per turn."})
-            self.messages.append({"role": "tool", "tool_call_id": call["id"], "name": call["name"], "content": _clip(content)})
+                    content = json.dumps(
+                        {
+                            **obs,
+                            "note": f"Only your first tool call ran; {len(calls) - 1} other call(s) "
+                            "were ignored. One tool call per turn.",
+                        }
+                    )
+            self.messages.append(
+                {"role": "tool", "tool_call_id": call["id"], "name": call["name"], "content": _clip(content)}
+            )
             self.turns.append(turn)
 
         wall = round(self.clock() - t0, 2)

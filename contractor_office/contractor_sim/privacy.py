@@ -9,6 +9,7 @@ Private name check (optional): set ``CONTRACTOR_SIM_BLOCKLIST`` to a newline-sep
 appear (one term per line, ``#`` comments allowed). The list itself is kept outside the repository on purpose, so the
 public tree never contains the names it guards against.
 """
+
 from __future__ import annotations
 
 import os
