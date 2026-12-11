@@ -1,0 +1,50 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725636)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.2 driver version 595.45.04 with kernel driver version 580.159.03.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+{"reference": "/out/r3-val-a25", "score": 0.38044769375, "violations_per_run": 49.5, "early_finish_per_run": 38.0, "by_task": {"lead_only": 0.724745, "selections_only": 0.45739814285714286, "permit_only": 0.3207829230769231, "inspections_only": 0.3224481153846154, "full_job": 0.4056776153846154, "portfolio": 0.01923069230769231}}
+{"candidate": "/out/r3-val-r3-final", "score": 0.44112131875000005, "violations_per_run": 49.5, "early_finish_per_run": 29.5, "by_task": {"lead_only": 0.8000000714285714, "selections_only": 0.6480728571428571, "permit_only": 0.3317307692307692, "inspections_only": 0.3468192692307692, "full_job": 0.4317078076923077, "portfolio": 0.04487173076923077}, "passes": true, "checks": {"score_at_least_ref_plus_0.02": true, "violations_at_most_1.25x_ref": true, "permit_at_least_ref": true, "selections_at_least_ref": true, "no_task_drops_more_than_0.05": true, "early_finish_not_more_frequent": true}, "task_deltas": {"lead_only": 0.0753, "selections_only": 0.1907, "permit_only": 0.0109, "inspections_only": 0.0244, "full_job": 0.026, "portfolio": 0.0256}}
+Traceback (most recent call last):
+  File "/workspace/contractor_office/halo_training/compare_validation.py", line 89, in <module>
+    main()
+  File "/workspace/contractor_office/halo_training/compare_validation.py", line 76, in main
+    run = load(Path(c), args.seeds)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/contractor_office/halo_training/compare_validation.py", line 27, in load
+    json.loads(line) for line in (run / f"episodes-seed{s}.jsonl").read_text().splitlines() if line.strip()
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/out/r3-val-r3-mid2/episodes-seed1.jsonl'

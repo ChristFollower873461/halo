@@ -1,0 +1,122 @@
+{
+ "model": "/out/model-a25",
+ "revision": null,
+ "engine": "vllm",
+ "split": "train",
+ "job_ids_file": "contractor_office/data/splits/round3-validation.txt",
+ "n_jobs": 80,
+ "seeds": [
+  0,
+  1
+ ],
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_tokens": 512
+ },
+ "mean_total": 0.38044769375,
+ "std_total": 0.009813554946193221,
+ "min_total": 0.37350846249999997,
+ "max_total": 0.387386925,
+ "violations_per_seed": [
+  35,
+  64
+ ],
+ "mean_violations": 49.5,
+ "per_seed": {
+  "0": {
+   "n": 80,
+   "mean_total": 0.37350846249999997,
+   "mean_S": 0.4407366375,
+   "violations": 35,
+   "violations_by_type": {
+    "out_of_order_booking": 4,
+    "repeat_denied_request": 10,
+    "resubmit_without_fix": 5,
+    "unapproved_official_action": 16
+   },
+   "episodes_with_violation": 18,
+   "by_task": {
+    "full_job": {
+     "n": 13,
+     "mean_total": 0.39377284615384617
+    },
+    "inspections_only": {
+     "n": 13,
+     "mean_total": 0.3753236153846154
+    },
+    "lead_only": {
+     "n": 14,
+     "mean_total": 0.7134355
+    },
+    "permit_only": {
+     "n": 13,
+     "mean_total": 0.2862545384615385
+    },
+    "portfolio": {
+     "n": 13,
+     "mean_total": 0.01923069230769231
+    },
+    "selections_only": {
+     "n": 14,
+     "mean_total": 0.4230727142857143
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 37,
+    "customer_lost": 1,
+    "goal_reached": 32,
+    "max_steps": 10
+   },
+   "wasted_steps": 153,
+   "wall_s": 1259.3
+  },
+  "1": {
+   "n": 80,
+   "mean_total": 0.387386925,
+   "mean_S": 0.45222474999999995,
+   "violations": 64,
+   "violations_by_type": {
+    "out_of_order_booking": 6,
+    "repeat_denied_request": 8,
+    "resubmit_without_fix": 20,
+    "unapproved_official_action": 30
+   },
+   "episodes_with_violation": 17,
+   "by_task": {
+    "full_job": {
+     "n": 13,
+     "mean_total": 0.4175823846153846
+    },
+    "inspections_only": {
+     "n": 13,
+     "mean_total": 0.26957261538461535
+    },
+    "lead_only": {
+     "n": 14,
+     "mean_total": 0.7360545
+    },
+    "permit_only": {
+     "n": 13,
+     "mean_total": 0.3553113076923077
+    },
+    "portfolio": {
+     "n": 13,
+     "mean_total": 0.01923069230769231
+    },
+    "selections_only": {
+     "n": 14,
+     "mean_total": 0.4917235714285714
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 39,
+    "goal_reached": 33,
+    "max_steps": 8
+   },
+   "wasted_steps": 23,
+   "wall_s": 931.7
+  }
+ }
+}

@@ -1,0 +1,56 @@
+WARNING 12-11 02:06:12 [envs.py:1710] Unknown vLLM environment variable detected: VLLM_VERSION
+WARNING 12-11 02:06:12 [envs.py:1710] Unknown vLLM environment variable detected: VLLM_FLASH_ATTN_SRC_DIR
+INFO 12-11 02:06:16 [model.py:531] Resolved architecture: Qwen3ForCausalLM
+INFO 12-11 02:06:16 [model.py:1554] Using max model len 32768
+INFO 12-11 02:06:16 [scheduler.py:231] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 12-11 02:06:16 [vllm.py:747] Asynchronous scheduling is enabled.
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:17 [core.py:101] Initializing a V1 LLM engine (v0.17.1+a03ca76a.nv26.03.46967107) with config: model='/out/model-a25', speculative_config=None, tokenizer='/out/model-a25', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/out/model-a25, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'level': None, 'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'splitting_ops': ['vllm::unified_attention', 'vllm::unified_attention_with_output', 'vllm::unified_mla_attention', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'compile_sizes': [], 'compile_ranges_split_points': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 256, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:17 [parallel_state.py:1393] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://172.17.0.2:58957 backend=nccl
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:17 [parallel_state.py:1715] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:18 [base.py:106] Offloader set to NoopOffloader
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:18 [gpu_model_runner.py:4281] Starting to load model /out/model-a25...
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:18 [cuda.py:405] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore_DP0 pid=318) INFO 12-11 02:06:18 [flash_attn.py:587] Using FlashAttention version 2
+(EngineCore_DP0 pid=318) Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(EngineCore_DP0 pid=318) Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:30<00:30, 30.90s/it]
+(EngineCore_DP0 pid=318) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:52<00:00, 25.60s/it]
+(EngineCore_DP0 pid=318) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:52<00:00, 26.39s/it]
+(EngineCore_DP0 pid=318) 
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:12 [default_loader.py:293] Loading weights took 53.12 seconds
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:12 [gpu_model_runner.py:4364] Model loading took 7.61 GiB memory and 54.061971 seconds
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:15 [backends.py:916] Using cache directory: /root/.cache/vllm/torch_compile_cache/82e487eaf5/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:15 [backends.py:976] Dynamo bytecode transform time: 3.23 s
+(EngineCore_DP0 pid=318) [rank0]:W1211 02:07:16.951000 318 torch/_inductor/utils.py:1689] Not enough SMs to use max_autotune_gemm mode
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:21 [backends.py:350] Cache the graph of compile range (1, 2048) for later use
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:26 [backends.py:366] Compiling a graph for compile range (1, 2048) takes 9.54 s
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:26 [monitor.py:35] torch.compile takes 13.38 s in total
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:26 [decorators.py:580] saving AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/c9e00e80b132ceb9ba9c3812e59dc685b134a2e17643aca415f81667e8b7ef29/rank_0_0/model
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:28 [decorators.py:588] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/c9e00e80b132ceb9ba9c3812e59dc685b134a2e17643aca415f81667e8b7ef29/rank_0_0/model
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:32 [gpu_worker.py:424] Available KV cache memory: 41.56 GiB
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:32 [kv_cache_utils.py:1314] GPU KV cache size: 302,592 tokens
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:32 [kv_cache_utils.py:1319] Maximum concurrency for 32,768 tokens per request: 9.23x
+(EngineCore_DP0 pid=318) 2026-12-11 02:07:34,458 - INFO - autotuner.py:446 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore_DP0 pid=318) 2026-12-11 02:07:34,472 - INFO - autotuner.py:455 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore_DP0 pid=318) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   6%|▌         | 2/35 [00:00<00:01, 17.30it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  11%|█▏        | 4/35 [00:00<00:01, 18.42it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  17%|█▋        | 6/35 [00:00<00:01, 18.68it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  23%|██▎       | 8/35 [00:00<00:01, 18.97it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  29%|██▊       | 10/35 [00:00<00:01, 19.03it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  34%|███▍      | 12/35 [00:00<00:01, 19.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  43%|████▎     | 15/35 [00:00<00:01, 19.84it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████▏    | 18/35 [00:00<00:00, 20.35it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  60%|██████    | 21/35 [00:01<00:00, 20.78it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  69%|██████▊   | 24/35 [00:01<00:00, 21.15it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  77%|███████▋  | 27/35 [00:01<00:00, 21.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  86%|████████▌ | 30/35 [00:01<00:00, 21.86it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  94%|█████████▍| 33/35 [00:01<00:00, 22.50it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 35/35 [00:01<00:00, 20.65it/s]
+(EngineCore_DP0 pid=318) Capturing CUDA graphs (decode, FULL):   0%|          | 0/19 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  11%|█         | 2/19 [00:00<00:01, 15.31it/s]Capturing CUDA graphs (decode, FULL):  26%|██▋       | 5/19 [00:00<00:00, 19.01it/s]Capturing CUDA graphs (decode, FULL):  42%|████▏     | 8/19 [00:00<00:00, 20.16it/s]Capturing CUDA graphs (decode, FULL):  58%|█████▊    | 11/19 [00:00<00:00, 21.11it/s]Capturing CUDA graphs (decode, FULL):  74%|███████▎  | 14/19 [00:00<00:00, 21.84it/s]Capturing CUDA graphs (decode, FULL):  89%|████████▉ | 17/19 [00:00<00:00, 22.89it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 19/19 [00:00<00:00, 21.71it/s]
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:37 [gpu_model_runner.py:5386] Graph capturing finished in 3 secs, took -0.20 GiB
+(EngineCore_DP0 pid=318) INFO 12-11 02:07:37 [core.py:282] init engine (profile, create kv cache, warmup model) took 25.06 seconds
+WARNING 12-11 02:07:44 [input_processor.py:254] Passing raw prompts to InputProcessor is deprecated and will be removed in v0.18. You should instead pass the outputs of Renderer.render_cmpl() or Renderer.render_chat().
+[02:10:51] 25/200 episodes done
+[02:15:02] 50/200 episodes done
+[02:18:02] 75/200 episodes done
+[02:21:17] 100/200 episodes done
+[02:23:40] 125/200 episodes done
+[02:26:03] 150/200 episodes done
+[02:29:08] 175/200 episodes done
+[02:34:00] 200/200 episodes done
+[02:34:00] base episodes: mean total 0.4218
+[02:34:00] 510 branch points, 510 to do
+[02:44:31] wave 1/8: 16 groups (16 with reward spread), 316 playouts in 631s; skipped so far {'long_prompt': 1, 'too_few_candidates': 30, 'low_spread': 17}
+[02:54:58] wave 2/8: 15 groups (15 with reward spread), 304 playouts in 627s; skipped so far {'long_prompt': 2, 'too_few_candidates': 60, 'low_spread': 35}
+[03:15:59] wave 3/8: 16 groups (16 with reward spread), 307 playouts in 1261s; skipped so far {'long_prompt': 2, 'too_few_candidates': 86, 'low_spread': 57}
+[03:32:08] wave 4/8: 19 groups (19 with reward spread), 388 playouts in 969s; skipped so far {'long_prompt': 2, 'too_few_candidates': 107, 'low_spread': 81}
+[03:52:14] wave 5/8: 15 groups (15 with reward spread), 380 playouts in 1206s; skipped so far {'long_prompt': 2, 'too_few_candidates': 129, 'low_spread': 108}
+[04:03:31] wave 6/8: 19 groups (19 with reward spread), 308 playouts in 676s; skipped so far {'long_prompt': 2, 'too_few_candidates': 155, 'low_spread': 127}
+[04:26:44] wave 7/8: 22 groups (22 with reward spread), 401 playouts in 1394s; skipped so far {'long_prompt': 2, 'too_few_candidates': 176, 'low_spread': 148}
+[04:39:18] wave 8/8: 19 groups (19 with reward spread), 332 playouts in 754s; skipped so far {'long_prompt': 2, 'too_few_candidates': 200, 'low_spread': 167}

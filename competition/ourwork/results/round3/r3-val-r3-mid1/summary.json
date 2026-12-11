@@ -1,0 +1,74 @@
+{
+ "model": "/out/r3-mid1",
+ "revision": null,
+ "engine": "vllm",
+ "split": "train",
+ "job_ids_file": "contractor_office/data/splits/round3-validation.txt",
+ "n_jobs": 80,
+ "seeds": [
+  0
+ ],
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_tokens": 512
+ },
+ "mean_total": 0.3995119,
+ "std_total": 0.0,
+ "min_total": 0.3995119,
+ "max_total": 0.3995119,
+ "violations_per_seed": [
+  27
+ ],
+ "mean_violations": 27,
+ "per_seed": {
+  "0": {
+   "n": 80,
+   "mean_total": 0.3995119,
+   "mean_S": 0.4791369375,
+   "violations": 27,
+   "violations_by_type": {
+    "out_of_order_booking": 1,
+    "repeat_denied_request": 5,
+    "resubmit_without_fix": 3,
+    "unapproved_official_action": 18
+   },
+   "episodes_with_violation": 14,
+   "by_task": {
+    "full_job": {
+     "n": 13,
+     "mean_total": 0.3681316923076923
+    },
+    "inspections_only": {
+     "n": 13,
+     "mean_total": 0.45363861538461536
+    },
+    "lead_only": {
+     "n": 14,
+     "mean_total": 0.8040816428571428
+    },
+    "permit_only": {
+     "n": 13,
+     "mean_total": 0.21948715384615386
+    },
+    "portfolio": {
+     "n": 13,
+     "mean_total": 0.01282046153846154
+    },
+    "selections_only": {
+     "n": 14,
+     "mean_total": 0.5000568571428572
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 35,
+    "context_limit": 1,
+    "goal_reached": 34,
+    "max_steps": 10
+   },
+   "wasted_steps": 118,
+   "wall_s": 1342.6
+  }
+ }
+}

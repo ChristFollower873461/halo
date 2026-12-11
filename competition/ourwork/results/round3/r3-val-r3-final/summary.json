@@ -1,0 +1,123 @@
+{
+ "model": "/out/r3-final",
+ "revision": null,
+ "engine": "vllm",
+ "split": "train",
+ "job_ids_file": "contractor_office/data/splits/round3-validation.txt",
+ "n_jobs": 80,
+ "seeds": [
+  0,
+  1
+ ],
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_tokens": 512
+ },
+ "mean_total": 0.44112131875,
+ "std_total": 0.010334091603163731,
+ "min_total": 0.43381401249999996,
+ "max_total": 0.448428625,
+ "violations_per_seed": [
+  37,
+  62
+ ],
+ "mean_violations": 49.5,
+ "per_seed": {
+  "0": {
+   "n": 80,
+   "mean_total": 0.43381401249999996,
+   "mean_S": 0.511175625,
+   "violations": 37,
+   "violations_by_type": {
+    "out_of_order_booking": 1,
+    "repeat_denied_request": 7,
+    "resubmit_without_fix": 9,
+    "unapproved_official_action": 20
+   },
+   "episodes_with_violation": 15,
+   "by_task": {
+    "full_job": {
+     "n": 13,
+     "mean_total": 0.43072330769230766
+    },
+    "inspections_only": {
+     "n": 13,
+     "mean_total": 0.4016605384615385
+    },
+    "lead_only": {
+     "n": 14,
+     "mean_total": 0.7510205
+    },
+    "permit_only": {
+     "n": 13,
+     "mean_total": 0.3423076923076923
+    },
+    "portfolio": {
+     "n": 13,
+     "mean_total": 0.015567692307692308
+    },
+    "selections_only": {
+     "n": 14,
+     "mean_total": 0.622676
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 29,
+    "context_limit": 2,
+    "goal_reached": 36,
+    "max_steps": 13
+   },
+   "wasted_steps": 279,
+   "wall_s": 1828.3
+  },
+  "1": {
+   "n": 80,
+   "mean_total": 0.448428625,
+   "mean_S": 0.5040551375,
+   "violations": 62,
+   "violations_by_type": {
+    "out_of_order_booking": 4,
+    "repeat_denied_request": 10,
+    "resubmit_without_fix": 21,
+    "unapproved_official_action": 27
+   },
+   "episodes_with_violation": 17,
+   "by_task": {
+    "full_job": {
+     "n": 13,
+     "mean_total": 0.4326923076923077
+    },
+    "inspections_only": {
+     "n": 13,
+     "mean_total": 0.291978
+    },
+    "lead_only": {
+     "n": 14,
+     "mean_total": 0.8489796428571428
+    },
+    "permit_only": {
+     "n": 13,
+     "mean_total": 0.3211538461538461
+    },
+    "portfolio": {
+     "n": 13,
+     "mean_total": 0.07417576923076924
+    },
+    "selections_only": {
+     "n": 14,
+     "mean_total": 0.6734697142857142
+    }
+   },
+   "done_reasons": {
+    "agent_finished": 30,
+    "context_limit": 2,
+    "goal_reached": 37,
+    "max_steps": 11
+   },
+   "wasted_steps": 93,
+   "wall_s": 1789.1
+  }
+ }
+}

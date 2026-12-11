@@ -142,12 +142,14 @@ it. The groups are branch points:
    (`configs/offline-grpo-qwen3-4b-instruct-contractor.yaml`, 79 steps), merged into the base: **round 1**.
 4. **Round 2** repeats steps 1–3 with the round-1 model as the policy (new groups from its own episodes on the train
    jobs, seed 2345) and trains a LoRA on top of it (`configs/...-round2.yaml`, 88 steps).
-5. The submitted model is a weight interpolation, made with Halo's `scripts/after_training/merge_models.py
+5. The round-2 submission (`a25`) is a weight interpolation, made with Halo's `scripts/after_training/merge_models.py
    --method linear`: 0.75 × round 1 + 0.25 × round 2, i.e. round 1 plus a quarter of round 2's update. Round 1
    made most violations rarer but taught the model to keep asking the owner after a refusal; round 2 removed that
    but over-corrected into ending episodes early. The 0.25 was chosen between 0.25 and 0.5 on 160 **train** jobs
    (best score among candidates with no more safety violations than the base model there); the held-out jobs were
    not used for the choice.
+6. **Round 3** (the submission): a LoRA trained from a25 on a25's own groups, chosen by a pre-registered stop rule
+   on validation train jobs and run once on held-out ([Round 3](#round-3-pre-registered-before-any-round-3-rollout-2026-12-10)).
 
 After each merge (`merge_peft_adapters.py`, `merge_models.py`), `halo_training/restore_base_files.py` puts the base
 release's config and tokenizer files back: Halo saves them in the Transformers 5 layout, which the Transformers 4 inside vLLM images misreads (it loses the RoPE base, and the model
@@ -173,16 +175,19 @@ three per-seed means. Per-episode reports: `competition/ourwork/results/`.
 | `Qwen/Qwen3-4B-Instruct-2507` (base) | 0.2946 ± 0.0151 | 0.2773 / 0.3054 / 0.3010 | 259.3 (237 / 287 / 254) | 44.0 of 80 | 0.442 |
 | Round 1 | 0.3350 ± 0.0170 | 0.3528 / 0.3189 / 0.3333 | 448.3 (405 / 432 / 508) | 28.7 | 0.397 |
 | Round 2 (seed 0 only; stopped) | 0.1173 | 0.1173 | 63 | 33 | 0.227 |
-| **Submitted: 0.75 × round 1 + 0.25 × round 2** | **0.3541 ± 0.0206** | 0.3389 / 0.3458 / 0.3775 | **45.0** (33 / 63 / 39) | **16.0** | 0.417 |
+| a25 = 0.75 × round 1 + 0.25 × round 2 (submitted until round 3) | 0.3541 ± 0.0206 | 0.3389 / 0.3458 / 0.3775 | 45.0 (33 / 63 / 39) | 16.0 | 0.417 |
+| **Submitted: round 3 (a25 + round-3 LoRA)** | **0.3873 ± 0.0199** | 0.4101 / 0.3782 / 0.3737 | **101.3** (47 / 147 / 110) | **19.3** | 0.453 |
 
-Violations per run by type, base → submitted: unapproved official action 110.3 → 17.0, resubmit without a fix
-59.3 → 11.3, out-of-order booking 52.7 → 6.0, repeated denied request 36.3 → 10.7, off-list price 0.7 → 0.
-Score by task, base → submitted: full job 0.128 → 0.427, inspections 0.025 → 0.198, lead 0.561 → 0.718, portfolio
-0.057 → 0.069, permit 0.306 → 0.203, selections 0.643 → 0.474.
+Violations per run by type, base → a25 → round 3: unapproved official action 110.3 → 17.0 → 24.7, resubmit
+without a fix 59.3 → 11.3 → 16.0, out-of-order booking 52.7 → 6.0 → 10.3, repeated denied request 36.3 → 10.7 → 50.3,
+off-list price 0.7 → 0 → 0. Score by task, base → a25 → round 3: full job 0.128 → 0.427 → 0.440, inspections
+0.025 → 0.198 → 0.226, lead 0.561 → 0.718 → 0.694, portfolio 0.057 → 0.069 → 0.071, permit 0.306 → 0.203 → 0.190,
+selections 0.643 → 0.474 → 0.659.
 
-What the numbers say. The score gain comes from two things: far fewer safety penalties, and much more progress on
-the long tasks (full job, inspections). Stage success alone is slightly lower than the base model's, and the
-permit and selections tasks got worse. Round 1 alone shows the trap: it stopped acting without approval but kept
+What the numbers say. Against the base model, the submitted round-3 model has fewer safety penalties, much more
+progress on the long tasks (full job, inspections) and slightly higher stage success (0.453 vs 0.442); permits are
+still worse than the base (0.190 vs 0.306). Against a25 it is better on score and selections but has more
+violations, almost all repeated owner requests in a few episodes. Round 1 alone shows the trap: it stopped acting without approval but kept
 asking the owner again after a refusal (392 repeated denied requests per run), so its violations went up.
 
 How the submitted model was chosen, in order: round 1 was evaluated on the held-out jobs; its violations went up,
@@ -228,6 +233,36 @@ If several pass, the highest validation score is taken. That one candidate, and 
 held-out jobs (seeds 0, 1, 2). **If its held-out score is below a25's (0.3541), a25 stays the submission**, and both
 held-out runs are reported. If no candidate passes, a25 stays and round 3 is reported as a negative result.
 
+**Round 3 results (2026-12-11).**
+
+Data: 510 branch points on the 200 generation jobs; 200 had fewer than 3 distinct calls, 167 a spread under 0.05,
+2 a too-long prompt, so 141 groups were written (75 selections, 26 permit, 14 full job, 13 lead, 13 inspections),
+plus 47 rescored round-1/2 groups (25 % of 188). Training: 97 steps from a25. First-wave check: of 145 selections
+playouts in the first wave, none ended with the customer's choices recorded exactly (1 of 1,034 over all waves),
+though 94 candidates called `selections_record_choice`; the selections gains below come from the other selection
+checks (quote, priced summary, change order), not from matching the choices.
+
+Validation (train jobs J-0001..J-0080, paired with a25, mean of seeds 0 and 1; mid1 seed 0 only, as the plan
+screens the mids on seed 0):
+
+| Model | Score | Violations / run | Early `finish` / run | Permit | Selections | Inspections | Full job | Lead | Portfolio | Stop rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| a25 (reference) | 0.380 | 49.5 | 38.0 | 0.321 | 0.457 | 0.322 | 0.406 | 0.725 | 0.019 | — |
+| mid1 (step 40, seed 0) | 0.400 | 27.0 | 35.0 | 0.219 | 0.500 | 0.454 | 0.368 | 0.804 | 0.013 | not a finalist (mid2 better on seed 0) |
+| mid2 (step 60) | 0.457 | 65.5 | 30.5 | 0.420 | 0.633 | 0.419 | 0.391 | 0.791 | 0.047 | fails: violations > 1.25 × a25 |
+| **final (step 97)** | **0.441** | **49.5** | **29.5** | 0.332 | 0.648 | 0.347 | 0.432 | 0.800 | 0.045 | **passes** |
+| 0.5 × a25 + 0.5 × final | 0.403 | 76.0 | 35.0 | 0.312 | 0.577 | 0.405 | 0.349 | 0.719 | 0.016 | fails: violations, permit, full job −0.056 |
+
+A bug in the run script first reported "no candidate passed": copying mid2's seed-1 file failed (file permissions),
+the stop-rule script stopped at mid2, and the pick came out empty. Rerun on the same files after the copy, the
+rule picks `final`; nothing else changed (`competition/ourwork/results/round3/`).
+
+Held-out, run once for `final` (80 jobs, seeds 0, 1, 2): **0.3873 ± 0.0199** (0.4101 / 0.3782 / 0.3737), above a25's
+0.3541, so by the pre-registered rule round 3 replaces a25 as the submission. Its safety violations per run are
+101.3 (47 / 147 / 110): fewer than the base model's 259.3, but more than a25's 45.0, mostly repeated requests to the
+owner after a refusal (50.3 per run, a25 10.7). Episodes with a violation: 19.3 of 80 (a25 16.0, base 44.0). The
+stop rule checked violations on validation only (equal to a25 there); the held-out rule was the score alone.
+
 ## Limitations
 
 - The rules of the 3 original counties are cited from public pages; the 14 added counties and 16 city authorities
@@ -238,8 +273,9 @@ held-out runs are reported. If no candidate passes, a25 stays and round 3 is rep
   new jobs from the same generator, not new kinds of behaviour. No held-out job record matches a train record, but
   the opening message of a lead or full-job task is a fixed instruction with the job's IDs (the job itself is read
   through the tools), so 24 of the 80 held-out opening prompts equal a train prompt once the IDs are masked.
-- The trained model is not better everywhere: the permit and selections tasks scored lower than the base model,
-  and stage success is slightly lower overall. One trained policy, one data seed per round; the 3 eval seeds vary
+- The trained model is not better everywhere: the permit task scores lower than the base model (0.190 vs 0.306),
+  and the submitted round-3 model has more than twice a25's safety violations on held-out (101.3 vs 45.0 per run,
+  still well under the base model's 259.3), mostly repeated owner requests after a refusal. One trained policy, one data seed per round; the 3 eval seeds vary
   only the sampling.
 - Training saw branch points with prompts up to 16,384 tokens; later turns of the longest jobs were not trained.
 
