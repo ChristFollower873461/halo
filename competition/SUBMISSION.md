@@ -41,6 +41,11 @@ top-k 20, 512 tokens per turn; vLLM 0.17.1, bf16, one GPU), base → submitted (
 run) are lower than the base model's (259.3) but more than twice a25's (45.0), with a few episodes looping to 36–62
 violations. a25 is the safer alternative; both are documented in full.
 
+Round 4 (a short run from a25 with a stronger safety reward) was pre-registered to replace round 3 only if it
+passed validation against round 3 and then a held-out run. Neither candidate passed validation (best: score 0.426 vs
+0.441, though violations fell to 16.0 vs 49.5 per run), so held-out was not run. The pre-registered rule held;
+round 3 remains the submission.
+
 Round 3 was accepted by a stop rule pre-registered before its rollouts, on validation train jobs (J-0001..J-0080),
 then run once on held-out. All held-out runs, including rejected ones, are in `contractor_office/README.md`. The pipeline first reported no passing candidate; that was a crash in the stop-rule script (a results file it needed failed to copy), not the rule. Rerun on the same files, round 3's final checkpoint passed every criterion; held-out was then started by hand. Both outputs are in `competition/ourwork/results/round3/`.
 

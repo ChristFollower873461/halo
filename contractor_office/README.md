@@ -300,6 +300,19 @@ stepped down (1,450, then 1,250 MHz) at 71 / 74 °C; a safety pause at ≥ 77 °
 ≤ 58 °C; start no earlier than 10:00 ET on 2026-12-11 (a rest PJ asked for) and only after 15 min idle and ≤ 48 °C for 3 min, with 5 min and ≤ 52 °C between jobs; vLLM memory
 fraction 0.45, 16 episodes in flight.
 
+**Round 4 results (2026-12-11).** Training: 60 steps from a25 at a 1,650 MHz clock cap, no thermal step-down and no
+safety pause. Validation (J-0001..J-0080, seeds 0 and 1, paired with r3-final's validation run):
+
+| Model | Score | Violations / run | Max in one episode | Early `finish` / run | Permit | Selections | Inspections | Full job | Lead | Portfolio | Rule |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| r3-final (reference) | 0.441 | 49.5 | 35 | 29.5 | 0.332 | 0.648 | 0.347 | 0.432 | 0.800 | 0.045 | — |
+| r4 checkpoint 40 | 0.426 | 16.0 | 3 | 38.5 | 0.281 | 0.563 | 0.441 | 0.450 | 0.730 | 0.056 | fails: score, permit, selections, lead −0.070, selections −0.085, early finish |
+| r4 checkpoint 60 | 0.387 | 46.0 | 48 | 38.5 | 0.315 | 0.499 | 0.378 | 0.403 | 0.671 | 0.024 | fails: score, permit, selections, task drops, early finish, a 48-violation episode |
+
+No candidate passed, so held-out was not run. **The pre-registered rule held; r3-final remains the submission.**
+Checkpoint 40 cut violations to a third of r3-final's on validation (16.0 vs 49.5, no episode above 3) but scored
+lower and quit early more often. Files: `competition/ourwork/results/round4/`.
+
 ## Limitations
 
 - The rules of the 3 original counties are cited from public pages; the 14 added counties and 16 city authorities
