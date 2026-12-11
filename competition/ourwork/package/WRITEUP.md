@@ -48,8 +48,14 @@ trains exactly the tokens that were sampled.
 | **Round 3 (submitted)** | **0.3873 ± 0.0199** | **101.3** |
 
 Biggest gains are on the long tasks: full job 0.128 → 0.440 and inspections 0.025 → 0.226. Permits got worse
-(0.306 → 0.190). Round 3 has more violations than a25 on held-out, mostly repeated owner requests in a few episodes,
-although they were equal on validation.
+(0.306 → 0.190).
+
+**The trade-off we chose.** Round 3 is our highest-scoring model and has 61 % fewer safety violations than the base
+model, but more than twice a25's (101.3 vs 45.0 per run): a few episodes loop on repeated owner requests, up to 62
+violations in one. On validation the two had equal violations, so this only showed on held-out. We submit round 3 as
+the higher-scoring model and name a25 as the safer alternative; both are documented, with every held-out run. Our
+round-3 stop rule passed on validation (its automated check first crashed on a missing file; the corrected rule
+passed round 3).
 
 ## Reproduce
 

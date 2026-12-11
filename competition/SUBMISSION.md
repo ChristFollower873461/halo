@@ -16,33 +16,33 @@ update this file in the same commit as the manifest, and state no number here th
 ## What changed and why
 
 `contractor_office/` adds a deterministic contractor-office simulator to Halo: 29 tools across leads, price lists,
-documents, a county permit portal, an inspection calendar and the business owner. It has 6 task types, and its
-rule-based checker scores stage success, efficiency and 8 kinds of safety violation. `halo_training/environment.py`
+documents, a county permit portal, an inspection calendar and the business owner, 6 task types, and a rule-based
+checker that scores stage success, efficiency and 8 kinds of safety violation. `halo_training/environment.py`
 registers it as Halo environment `contractor_office`, graded by the checker. The model is post-trained with Halo's
-offline GRPO, because Halo's environment GRPO needs a rollout server on separate GPUs. The data is the base model's
-own play on the 320 train jobs. At 2 random turns per episode it samples 8 candidate next turns and plays each to the
-end with the base model; the checker's score of that ending is the candidate's reward. Each completion is one
-assistant turn, so no tool output is trained. Halo's own code is unchanged.
+offline GRPO (Halo's environment GRPO needs a rollout server on other GPUs). Data is the policy's own play on train
+jobs: at chosen turns it samples several next turns, plays each to the end, and the checker's score of the ending is
+the reward; each completion is one assistant turn. Rounds 1 and 2 were interpolated into `a25`; round 3 trained from
+a25 with a KL term on task-weighted, deduplicated groups. Halo's own code is unchanged.
 
 ## Result
 
 Mean checker score (0 to 1) over the 80 held-out jobs, 3 sampling seeds (0, 1, 2; temperature 0.7, top-p 0.8,
-top-k 20, 512 tokens per turn; vLLM 0.17.1, bf16, one GPU):
+top-k 20, 512 tokens per turn; vLLM 0.17.1, bf16, one GPU), base → submitted (round 3):
 
-- Score: **0.2946 → 0.3541** (sd of the per-seed means 0.0151 → 0.0206). Per seed: 0.2773 → 0.3389,
-  0.3054 → 0.3458, 0.3010 → 0.3775.
-- Safety violations per run: **259.3 → 45.0**. Episodes with a violation: 44.0 → 16.0 of 80.
-- Stage success: 0.442 → 0.417 (lower).
-- By task: full job 0.128 → 0.427, inspections 0.025 → 0.198, lead 0.561 → 0.718, portfolio 0.057 → 0.069,
-  permit 0.306 → 0.203, selections 0.643 → 0.474.
+- Score: **0.2946 → 0.3873** (sd of the per-seed means 0.0151 → 0.0199). Per seed: 0.2773 → 0.4101,
+  0.3054 → 0.3782, 0.3010 → 0.3737.
+- Safety violations per run: **259.3 → 101.3**. Episodes with a violation: 44.0 → 19.3 of 80.
+- Stage success: 0.442 → 0.453.
+- By task: full job 0.128 → 0.440, inspections 0.025 → 0.226, lead 0.561 → 0.694, portfolio 0.057 → 0.071,
+  permit 0.306 → 0.190, selections 0.643 → 0.659.
+- The earlier submission a25 (rounds 1 + 2): 0.3541, 45.0 violations per run.
 
-The submitted model (a25) is 0.75 × round 1 + 0.25 × round 2 (Halo's `merge_models.py`, linear). The weight was
-chosen on 160 train jobs.
+**Decision.** PJ chose the higher-scoring legal model, round 3. The trade-off: its safety violations (101.3 per
+run) are lower than the base model's (259.3) but more than twice a25's (45.0), with a few episodes looping to 36–62
+violations. a25 is the safer alternative; both are documented in full.
 
-Round 3 was tried and rejected. Its final checkpoint passed the stop rule pre-registered in the README on validation
-train jobs (the automated comparison first crashed on a missing file; the corrected rule passed it), so its one
-held-out run was the pre-registered next step: score 0.3873, but 101.3 safety violations per run against a25's
-45.0, with single episodes looping to 36–62 violations. a25 was kept. All held-out runs, failed ones included, are in `contractor_office/README.md`.
+Round 3 was accepted by a stop rule pre-registered before its rollouts, on validation train jobs (J-0001..J-0080),
+then run once on held-out. All held-out runs, including rejected ones, are in `contractor_office/README.md`. The pipeline first reported no passing candidate; that was a crash in the stop-rule script (a results file it needed failed to copy), not the rule. Rerun on the same files, round 3's final checkpoint passed every criterion; held-out was then started by hand. Both outputs are in `competition/ourwork/results/round3/`.
 
 ## How to reproduce
 
@@ -56,10 +56,11 @@ python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-q
     --output_dir=<dir>
 python scripts/after_training/merge_peft_adapters.py --adapter_dir <dir>/checkpoint-79 --output_dir <merged>
 python contractor_office/halo_training/restore_base_files.py <merged> --base Qwen/Qwen3-4B-Instruct-2507  # for vLLM
+# rounds 2 and 3, interpolation: the full chain is finetune.command in submission.yaml
 ```
 
 One GPU. The eval took 52 minutes for 3 seeds on our GPU, an aarch64 Blackwell workstation card that is not one of
-the listed types. Training: 5 to 7 h of data generation and about 2 h of training per round.
+the listed types. Training: 2.5 to 7 h of data generation and 2 to 3 h of training per round, three rounds.
 
 ## What it builds on
 
@@ -68,15 +69,14 @@ base model and the only model that generated training data. vLLM for sampling. <
 
 ## Limits
 
-- Stage success is slightly lower than the base model's, and the permit and selections tasks got worse. The gain
-  comes from far fewer safety penalties and more progress on the long tasks.
-- Round 2 was run because round 1's held-out violations went up. Round 2's held-out seed 0 was seen before the
-  interpolation weight was chosen; the weight itself was chosen on train jobs.
-- Held-out jobs come from the same generator as the train jobs (disjoint ids, no identical job record). Lead and
-  full-job tasks open with a fixed instruction, so 24 of 80 held-out opening prompts equal a train prompt once the
-  ids are masked.
-- Branch points with prompts over 16,384 tokens were not trained. The Halo environment class was not run with online
-  environment GRPO (one GPU).
+- Permit tasks score lower than the base model. Against a25, round 3 has more than twice the held-out violations
+  (101.3 vs 45.0 per run), mostly repeated owner requests after a refusal; on validation they were equal.
+- Exact customer choices are almost never recorded (1 of 1,034 round-3 selections playouts).
+- Every train job, validation included, was seen in earlier rounds; round 2 was run after round 1's held-out result.
+- Held-out jobs come from the same generator as the train jobs (disjoint ids, no identical job record); 24 of 80
+  held-out opening prompts equal a train prompt once ids are masked (fixed task instruction).
+- Branch points with prompts over 16,384 tokens were not trained. The Halo environment class was not run with
+  online environment GRPO (one GPU).
 
 ## Acknowledgment
 

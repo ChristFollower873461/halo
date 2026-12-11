@@ -20,6 +20,6 @@ Cutoff: Dec 13, 11:59 PM PT. Nothing is pushed or uploaded yet.
 5. **Writeup** (HF Space or Lovable, public without sign-in): `WRITEUP.md`.
 6. **X post**: `X_POST.md`. The handle and hashtag are unverified.
 7. **Push** to the public fork, after a privacy gate on the final tree.
-8. **Open call:** round 3 replaced a25 by the pre-registered rule (held-out score). Its held-out violations are 101.3
-   per run against a25's 45.0. Submitting a25 instead would mean overriding the rule on held-out results, which
-   the README would have to disclose.
+8. **Decided (PJ 08:38):** submit round 3 (`~/halo-comp/out/r3-final`), the higher-scoring legal model; a25
+   (`~/halo-comp/out/model-a25`) is documented as the safer alternative. Round 4 can still replace round 3 under its
+   re-registered rule (README); if it does, swap the model path and numbers.

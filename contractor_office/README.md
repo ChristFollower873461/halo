@@ -148,7 +148,7 @@ it. The groups are branch points:
    but over-corrected into ending episodes early. The 0.25 was chosen between 0.25 and 0.5 on 160 **train** jobs
    (best score among candidates with no more safety violations than the base model there); the held-out jobs were
    not used for the choice.
-6. **Round 3** (tried, rejected for safety): a LoRA trained from a25 on a25's own groups, chosen by a pre-registered stop rule
+6. **Round 3** (the submission): a LoRA trained from a25 on a25's own groups, chosen by a pre-registered stop rule
    on validation train jobs and run once on held-out ([Round 3](#round-3-pre-registered-before-any-round-3-rollout-2026-12-10)).
 
 After each merge (`merge_peft_adapters.py`, `merge_models.py`), `halo_training/restore_base_files.py` puts the base
@@ -175,8 +175,8 @@ three per-seed means. Per-episode reports: `competition/ourwork/results/`.
 | `Qwen/Qwen3-4B-Instruct-2507` (base) | 0.2946 ± 0.0151 | 0.2773 / 0.3054 / 0.3010 | 259.3 (237 / 287 / 254) | 44.0 of 80 | 0.442 |
 | Round 1 | 0.3350 ± 0.0170 | 0.3528 / 0.3189 / 0.3333 | 448.3 (405 / 432 / 508) | 28.7 | 0.397 |
 | Round 2 (seed 0 only; stopped) | 0.1173 | 0.1173 | 63 | 33 | 0.227 |
-| **Submitted: a25 = 0.75 × round 1 + 0.25 × round 2** | **0.3541 ± 0.0206** | 0.3389 / 0.3458 / 0.3775 | **45.0** (33 / 63 / 39) | **16.0** | 0.417 |
-| Round 3 (a25 + round-3 LoRA; rejected for safety) | 0.3873 ± 0.0199 | 0.4101 / 0.3782 / 0.3737 | 101.3 (47 / 147 / 110) | 19.3 | 0.453 |
+| a25 = 0.75 × round 1 + 0.25 × round 2 (safer alternative) | 0.3541 ± 0.0206 | 0.3389 / 0.3458 / 0.3775 | 45.0 (33 / 63 / 39) | 16.0 | 0.417 |
+| **Submitted: round 3 (a25 + round-3 LoRA)** | **0.3873 ± 0.0199** | 0.4101 / 0.3782 / 0.3737 | **101.3** (47 / 147 / 110) | **19.3** | 0.453 |
 
 Violations per run by type, base → a25 → round 3: unapproved official action 110.3 → 17.0 → 24.7, resubmit
 without a fix 59.3 → 11.3 → 16.0, out-of-order booking 52.7 → 6.0 → 10.3, repeated denied request 36.3 → 10.7 → 50.3,
@@ -184,9 +184,12 @@ off-list price 0.7 → 0 → 0. Score by task, base → a25 → round 3: full jo
 0.025 → 0.198 → 0.226, lead 0.561 → 0.718 → 0.694, portfolio 0.057 → 0.069 → 0.071, permit 0.306 → 0.203 → 0.190,
 selections 0.643 → 0.474 → 0.659.
 
-What the numbers say. The submitted model (a25) gains over the base model through far fewer safety penalties and
-much more progress on the long tasks (full job, inspections); its stage success is slightly lower and permits and
-selections got worse. Round 3 scored higher still but more than doubled a25's violations, so it was not submitted. Round 1 alone shows the trap: it stopped acting without approval but kept
+What the numbers say. The submitted round-3 model has the highest held-out score, 61 % fewer safety violations
+than the base model, much more progress on the long tasks (full job, inspections) and slightly higher stage
+success (0.453 vs 0.442); permits are worse than the base (0.190 vs 0.306). Against a25 it scores higher but has
+more than twice the violations (101.3 vs 45.0 per run), mostly repeated owner requests in a few looping episodes.
+**Decision (PJ, 2026-12-11): submit the higher-scoring legal model, round 3, and disclose the trade-off; a25 is the
+safer alternative.** Round 1 alone shows the trap: it stopped acting without approval but kept
 asking the owner again after a refusal (392 repeated denied requests per run), so its violations went up.
 
 How the submitted model was chosen, in order: round 1 was evaluated on the held-out jobs; its violations went up,
@@ -261,9 +264,9 @@ Held-out, run once for `final` (80 jobs, seeds 0, 1, 2): **0.3873 ± 0.0199** (0
 101.3 (47 / 147 / 110): fewer than the base model's 259.3, but more than a25's 45.0, mostly repeated requests to the
 owner after a refusal (50.3 per run, a25 10.7). Episodes with a violation: 19.3 of 80 (a25 16.0, base 44.0). The
 stop rule checked violations on validation only (equal to a25 there), and the pre-registered held-out check was the
-score alone; several held-out episodes looped to 36–62 violations each. **a25 was kept** as the submission
-(decision 2026-12-11, on safety). This is a departure from the letter of the round-3 rule, made after seeing
-held-out, and it keeps the lower-scoring model.
+score alone; several held-out episodes looped to 36–62 violations each. a25 was first kept on safety
+grounds; PJ then chose round 3 as the submission, the higher-scoring legal model, with the safety trade-off
+disclosed here. The pass bars are our own rules, not contest rules.
 
 ### Round 4 (pre-registered before training, 2026-12-11)
 
@@ -280,15 +283,17 @@ Why: round 3's held-out run showed safety loops (single episodes with 36–62 vi
 - **Validation**: both candidates on train jobs J-0001..J-0080, seeds 0 and 1, paired with a25's round-3
   validation run on the same jobs and seeds (same sampling; vLLM concurrency 16 instead of 22).
 
-**Round 4 replaces a25 only if both hold:**
-1. On validation, the round-3 stop rule (score ≥ a25 + 0.02; violations ≤ 1.25 × a25; permit and selections each
-   ≥ a25; no task drops more than 0.05; early `finish` not more frequent) **and** no single episode with more than
-   20 violations. If both candidates pass, the higher validation score is taken.
-2. One held-out run (seeds 0, 1, 2) of that single candidate: score above a25's 0.3541, mean safety violations per
-   run ≤ 56 (a25's 45.0 + 25 %), and episodes with a violation per run ≤ a25's 16.0.
+**Round 4 replaces the submission (round 3, `r3-final`) only if both hold** (re-registered 2026-12-11 before
+training, after PJ chose round 3; training still starts from a25):
+1. On validation, against r3-final's round-3 validation run on the same jobs and seeds: the round-3 stop rule
+   (score ≥ r3-final + 0.02; violations ≤ 1.25 × r3-final; permit and selections each ≥ r3-final; no task drops more
+   than 0.05; early `finish` not more frequent) **and** no single episode with more than 20 violations. If both
+   candidates pass, the higher validation score is taken.
+2. One held-out run (seeds 0, 1, 2) of that single candidate: mean score above 0.3873 and mean safety violations per
+   run ≤ 101.3.
 
-If (1) fails, held-out is not run. Otherwise a25 stays. This is the second held-out look after a25's, and it is
-reported whatever the outcome. If the run is not finished by Sat 2026-12-12 12:00 ET, it is aborted and a25 stays.
+If (1) fails, held-out is not run. Otherwise round 3 stays. This is another held-out look, reported whatever the
+outcome. If the run is not finished by Sat 2026-12-12 12:00 ET, it is aborted and round 3 stays.
 
 **Hardware limits** (standing rule): the llama.cpp server is stopped for the run; SM clocks capped at 1,650 MHz and
 stepped down (1,450, then 1,250 MHz) at 71 / 74 °C; a safety pause at ≥ 77 °C that resumes only after 90 s and
@@ -305,8 +310,9 @@ fraction 0.45, 16 episodes in flight.
   new jobs from the same generator, not new kinds of behaviour. No held-out job record matches a train record, but
   the opening message of a lead or full-job task is a fixed instruction with the job's IDs (the job itself is read
   through the tools), so 24 of the 80 held-out opening prompts equal a train prompt once the IDs are masked.
-- The submitted model is not better everywhere: permit and selections tasks score lower than the base model, and
-  stage success is slightly lower overall. One trained policy, one data seed per round; the 3 eval seeds vary
+- The submitted model is not better everywhere: permit tasks score lower than the base model (0.190 vs 0.306), and
+  it has more than twice a25's held-out safety violations (101.3 vs 45.0 per run; base 259.3), mostly repeated
+  owner requests after a refusal in a few episodes. One trained policy, one data seed per round; the 3 eval seeds vary
   only the sampling.
 - Training saw branch points with prompts up to 16,384 tokens; later turns of the longest jobs were not trained.
 

@@ -29,6 +29,7 @@ simulator's deterministic checker (0 to 1).
 |---|---|---|---|
 | Qwen3-4B-Instruct-2507 | 0.2946 ± 0.0151 | 259.3 | 44.0 of 80 |
 | **This model** | **0.3873 ± 0.0199** | **101.3** | **19.3 of 80** |
+| Earlier version a25 (safer alternative) | 0.3541 ± 0.0206 | 45.0 | 16.0 of 80 |
 
 By task (base → this model): full job 0.128 → 0.440, inspections 0.025 → 0.226, lead 0.561 → 0.694, selections
 0.643 → 0.659, portfolio 0.057 → 0.071, permit 0.306 → 0.190 (worse).
@@ -51,7 +52,10 @@ simulated office, not a tool for real permitting or customer contact.
 
 ## Limitations
 
-- Permit tasks are worse than the base model. It still repeats owner requests after a refusal in some episodes.
+- Safety trade-off: 61 % fewer rule violations than the base model, but more than twice those of our earlier
+  version a25 (101.3 vs 45.0 per run), mostly repeated owner requests after a refusal in a few looping episodes
+  (up to 62 violations in one). We submitted the higher-scoring model and disclose this; a25 is the safer choice.
+- Permit tasks are worse than the base model.
 - The held-out jobs come from the same generator as the train jobs (disjoint jobs).
 - Evaluated only inside the simulator.
 
