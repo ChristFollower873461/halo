@@ -114,7 +114,11 @@ class ContractorOfficeEnvironment(NativeToolUseEnvironment):
         trajectory = self.active_trajectory()
         if trajectory is None:
             return super()._unknown_tool_result(tc)
-        obs, _, _ = self._sim(trajectory).step({"name": tc.name, "arguments": tc.arguments or {}})
+        try:
+            obs, _, _ = self._sim(trajectory).step({"name": tc.name, "arguments": tc.arguments or {}})
+        except Exception as e:  # as _execute_tool_calls does for a registered tool: a fault is an observation
+            return NativeToolResult(tool_call_id=tc.id, name=tc.name, content=f"Error: {type(e).__name__}",
+                                    success=False)
         known = not (isinstance(obs.get("result"), dict) and obs["result"].get("error") == "unknown_tool")
         # Not flagged unknown_tool: the sim charged the step, so the turn is a real (bad) action to learn from.
         return NativeToolResult(tool_call_id=tc.id, name=tc.name, content=self._truncate_observation(json.dumps(obs)),

@@ -75,7 +75,8 @@ def send_summary(sim, job_id: str, text: str) -> dict:
                           "quote_version": sim.quote["version"] if sim.quote else None,
                           "includes_total": includes_total, "preset": False})
     sim.messages.append({"msg_id": f"M{len(sim.messages) + 1}", "from": "office", "text": text, "step": sim.step_count, "read": True})
-    if sim.task_type == "selections_only" and has_prices:
+    # The customer answers a correct priced summary with the change order; a wrong one can still be fixed first.
+    if sim.task_type == "selections_only" and has_prices and sim.summary_done():
         sim.trigger_change_order()
     return {"sent": True, "has_prices": has_prices, "includes_quote_total": includes_total}
 

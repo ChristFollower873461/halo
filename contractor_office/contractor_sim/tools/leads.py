@@ -185,7 +185,7 @@ def qualify(sim, lead_id: str, fields: dict) -> dict:
         return {"error": "incomplete", "detail": f"missing fields: {missing}"}
     try:
         budget = int(float(str(fields["budget"]).replace(",", "").replace("$", "")))
-    except ValueError:
+    except (ValueError, OverflowError):
         return {"error": "bad_arguments", "detail": "budget must be a number"}
     if fields["trade"] not in TRADES or fields["timeline"] not in TIMELINES or fields["decision_maker"] not in DECISION_MAKERS:
         return {"error": "bad_arguments", "detail": f"trade in {list(TRADES)}, timeline in {list(TIMELINES)}, decision_maker in {list(DECISION_MAKERS)}"}

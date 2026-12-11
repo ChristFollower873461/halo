@@ -3,7 +3,7 @@
 """Build the offline GRPO training set for the contractor office from the TRAIN jobs only.
 
     python contractor_office/halo_training/make_offline_grpo_dataset.py --model Qwen/Qwen3-4B-Instruct-2507 \
-        --out /data/contractor-office/offline-grpo.jsonl
+        --out contractor_office/data/halo/offline-grpo.jsonl
 
 1. The policy plays every train job once (its own task type, sampling seed `--seed`).
 2. On each of those episodes, `--branch_points` turns are drawn at random. At each, the policy samples
@@ -22,7 +22,9 @@ One output row is one group in Halo's offline GRPO format: `prompt` (the chat up
 template through `tools_field`) and bookkeeping columns. A completion is a single turn on purpose: offline GRPO
 trains every completion token, and a multi-turn completion would train the tool results too.
 
-Rows are appended a wave at a time, so a stopped run resumes where it left off (same arguments).
+Rows are appended a wave at a time, so a stopped run resumes where it left off; the arguments are recorded in
+<out>.meta.json and a resume with other arguments is refused. <out>.playouts.jsonl keeps every playout's turns, so
+the rows can be rescored without sampling again.
 """
 from __future__ import annotations
 
@@ -68,15 +70,28 @@ def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
 
 
-def base_episodes(args, engine, specs, policy, path: Path) -> list[dict]:
-    """The policy's own episode on every job (cached in <out>.base.jsonl, checked against the arguments)."""
-    meta = {"model": args.model, "revision": args.revision, "seed": args.seed, "jobs": [s.job_id for s in specs],
-            "max_tokens": args.max_tokens}
-    meta_path = path.with_suffix(".meta.json")
-    if path.exists():
+def run_meta(args, specs) -> dict:
+    """Everything that decides the rows."""
+    keys = ("model", "revision", "seed", "max_tokens", "max_model_len", "branch_points", "group_size",
+            "max_branch_prompt_tokens", "branch_temperature", "branch_top_p", "branch_top_k")
+    return {**{k: getattr(args, k) for k in keys}, "jobs": [s.job_id for s in specs]}
+
+
+def check_meta(out: Path, meta: dict) -> None:
+    meta_path = out.with_suffix(".meta.json")
+    if meta_path.exists():
         if json.loads(meta_path.read_text()) != meta:
-            raise SystemExit(f"{path} was built with other arguments ({meta_path}); use another --out")
-        base = [json.loads(line) for line in path.read_text().splitlines()]
+            raise SystemExit(f"{out} was built with other arguments ({meta_path}); use another --out")
+    elif out.exists() or out.with_suffix(".base.jsonl").exists():
+        raise SystemExit(f"{out} exists without {meta_path}; use another --out")
+    else:
+        meta_path.write_text(json.dumps(meta, indent=1))
+
+
+def base_episodes(args, engine, specs, policy, path: Path) -> list[dict]:
+    """The policy's own episode on every job (cached in <out>.base.jsonl)."""
+    if path.exists():
+        base = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
         log(f"loaded {len(base)} base episodes")
         return base
     eps = [Episode.start(s) for s in specs]
@@ -86,7 +101,6 @@ def base_episodes(args, engine, specs, policy, path: Path) -> list[dict]:
     base = [{"job_id": e.spec.job_id, "task_type": e.spec.task_type, "texts": e.texts, "report": e.report()}
             for e in eps]
     path.write_text("".join(json.dumps(b) + "\n" for b in base))
-    meta_path.write_text(json.dumps(meta))
     log(f"base episodes: mean total {sum(b['report']['total'] for b in base) / len(base):.4f}")
     return base
 
@@ -95,13 +109,21 @@ def main(argv=None) -> None:
     args = parse_args(argv)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    kwargs = {"max_model_len": args.max_model_len, "gpu_memory_utilization": args.gpu_memory_utilization} \
-        if args.engine == "vllm" else {}
-    engine = make_engine(args.engine, args.model, revision=args.revision, **kwargs)
+    specs = specs_for_split(SPLIT, args.n_jobs or None)
+    check_meta(out, run_meta(args, specs))
+    engine = make_engine(args.engine, args.model, revision=args.revision, max_model_len=args.max_model_len,
+                         gpu_memory_utilization=args.gpu_memory_utilization)
+    try:
+        generate(args, engine, specs, out)
+    finally:
+        engine.shutdown()
+
+
+def generate(args, engine, specs, out: Path) -> None:
     policy = Sampling(max_tokens=args.max_tokens)
     branch = Sampling(args.branch_temperature, args.branch_top_p, args.branch_top_k, args.max_tokens)
-    specs = specs_for_split(SPLIT, args.n_jobs or None)
     max_prompt = args.max_model_len - args.max_tokens
+    branch_cap = min(args.max_branch_prompt_tokens, max_prompt)
     base = base_episodes(args, engine, specs, policy, out.with_suffix(".base.jsonl"))
 
     # Branch points, fixed by the seed; each keeps its index, which keys its seeds (stable across resumes).
@@ -114,7 +136,8 @@ def main(argv=None) -> None:
             points.append((len(points), by_id[b["job_id"]], b["texts"][:t], t))
     done_keys = set()
     if out.exists():
-        done_keys = {(r["job_id"], r["branch_turn"]) for r in map(json.loads, out.read_text().splitlines())}
+        done_keys = {(r["job_id"], r["branch_turn"])
+                     for r in map(json.loads, filter(str.strip, out.read_text().splitlines()))}
     todo = [p for p in points if (p[1].job_id, p[3]) not in done_keys]
     log(f"{len(points)} branch points, {len(todo)} to do")
 
@@ -134,7 +157,7 @@ def main(argv=None) -> None:
             jobs = []
             for pi, *_ in wave:
                 ids = renderer.ids(renderer(states[pi].messages))
-                if len(ids) > args.max_branch_prompt_tokens:
+                if len(ids) > branch_cap:
                     skipped["long_prompt"] += 1
                     long_prompt.add(pi)
                     continue
@@ -164,6 +187,9 @@ def main(argv=None) -> None:
         run_episodes(playouts, engine, policy, renderer, max_prompt, base_seed=args.seed + 1,
                      seed_offsets=[pi for pi, _ in keys], max_concurrency=args.max_concurrency)
         result = {key: ep.report() for key, ep in zip(keys, playouts, strict=True)}
+        with out.with_suffix(".playouts.jsonl").open("a") as f:
+            for (pi, text), ep in zip(keys, playouts, strict=True):
+                f.write(json.dumps({"point": pi, "candidate": text, "texts": ep.texts, "report": ep.report()}) + "\n")
 
         n_rows = n_spread = 0
         with out.open("a") as f:
@@ -184,7 +210,6 @@ def main(argv=None) -> None:
         log(f"wave {w // args.wave_groups + 1}/{(len(todo) + args.wave_groups - 1) // args.wave_groups}: "
             f"{n_rows} groups ({n_spread} with reward spread), {len(playouts)} playouts in {time.time() - t0:.0f}s; "
             f"skipped so far {skipped}")
-    engine.shutdown()
 
 
 if __name__ == "__main__":

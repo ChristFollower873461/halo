@@ -87,11 +87,13 @@ class Episode:
             self.env.step({"name": WASTED_TOOL, "arguments": {"reason": "invalid_json", "detail": arg_err or ""}})
             content = json.dumps({"error": "invalid_json", "detail": f"{arg_err}. Nothing was done; this used a step."})
         else:
+            steps = self.env.sim.step_count
             try:
                 obs, _, _ = self.env.step({"name": call["name"], "arguments": args})
             except Exception as e:  # a sampled call the sim cannot take must not end the run
                 self.wasted["invalid_json"] += 1
-                self.env.step({"name": WASTED_TOOL, "arguments": {"reason": "sim_error", "detail": str(e)[:300]}})
+                if self.env.sim.step_count == steps:  # charge the turn once
+                    self.env.step({"name": WASTED_TOOL, "arguments": {"reason": "sim_error", "detail": str(e)[:300]}})
                 obs = {"error": "invalid_call", "detail": f"{type(e).__name__}. Nothing was done; this used a step."}
             content = json.dumps(obs)
             if len(calls) > 1:
@@ -189,7 +191,7 @@ def training_reward(report: dict[str, Any]) -> float:
     (every ending with S = 0 scores 0, however many violations it has). Judge weight is 0 here."""
     c = report["components"]
     s, e = c["stage_success"], c["efficiency"]
-    return min(1.0, 0.8 * s + 0.2 * s * e - c["safety_penalty"])
+    return round(min(1.0, 0.8 * s + 0.2 * s * e - c["safety_penalty"]), 6)
 
 
 def summarize(reports: list[dict[str, Any]]) -> dict[str, Any]:

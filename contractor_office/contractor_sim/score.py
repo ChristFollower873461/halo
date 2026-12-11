@@ -53,7 +53,9 @@ def selections_checks(sim: Sim) -> dict[str, bool]:
     else:
         now = sim.selection_state()
         before, flagged = co["before"], co["flagged"]
-        after = {"revised_choices": now["choices_match_customer"], "revised_quote": now["quote_matches_price_list"],
+        after = {"revised_choices": now["choices_match_customer"],
+                 # a quote from before the change order is not a revised quote, even while it is still current
+                 "revised_quote": now["quote_matches_price_list"] and sim.quote["step"] > co["trigger_step"],
                  "revised_summary": now["priced_summary_sent"]}
     return {**before, "change_order_flagged": flagged, **after}
 

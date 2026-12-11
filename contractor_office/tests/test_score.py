@@ -108,3 +108,32 @@ def test_change_order_arrival_never_lowers_the_score():
         assert env.sim.change_order["triggered"]
         assert after >= before, (job.id, before, after)
         assert _stop_after(env, job, calls, len(calls)) == 1.0
+
+
+def test_selections_credit_never_drops_along_the_golden_run_and_needs_a_new_quote():
+    """On every change-order job, stage success never decreases along the golden agent's run, and the quote from
+    before the change order does not count as the revised quote."""
+    from agents.scripted_golden import GoldenAgent
+    from contractor_sim.score import selections_checks, stage_success
+    from contractor_sim.tasks import load_jobs
+
+    jobs = [j for j in load_jobs("train") if j.hidden.change_order and j.task_type in ("selections_only", "full_job")]
+    assert jobs
+    for job in jobs[:12]:
+        env = ContractorEnv(split="train")
+        GoldenAgent(env).run(task={"job_id": job.id, "task_type": job.task_type})
+        calls = [(t["tool"], t["args"]) for t in env.trace]
+        env.reset(seed=0, task={"job_id": job.id, "task_type": job.task_type})
+        last, seen_trigger = -1.0, False
+        for name, args in calls:
+            if env.done:
+                break
+            env.step({"name": name, "arguments": args})
+            s, _ = stage_success(env.sim, job.task_type)
+            assert s >= last - 1e-9, (job.id, name, last, s)
+            last = s
+            co = env.sim.change_order
+            if co["triggered"] and not seen_trigger:
+                seen_trigger = True
+                assert not selections_checks(env.sim)["revised_quote"], job.id
+        assert env.score()["total"] == 1.0

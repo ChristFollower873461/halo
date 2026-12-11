@@ -95,8 +95,12 @@ def extract_tool_calls(msg: dict) -> list[dict]:
     models emit those when the server does not parse them)."""
     out = []
     for i, c in enumerate(msg.get("tool_calls") or []):
-        f = c.get("function", c) if isinstance(c, dict) else {}
-        out.append({"id": c.get("id") or f"call_{i}", "name": f.get("name", ""), "raw_arguments": f.get("arguments")})
+        c = c if isinstance(c, dict) else {}
+        f = c.get("function", c)
+        f = f if isinstance(f, dict) else {}
+        name = f.get("name", "")
+        out.append({"id": c.get("id") or f"call_{i}", "name": name if isinstance(name, str) else "",
+                    "raw_arguments": f.get("arguments")})
     if out:
         return out
     for i, m in enumerate(_TEXT_CALL.finditer(msg.get("content") or "")):

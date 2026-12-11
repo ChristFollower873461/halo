@@ -8,8 +8,9 @@
 # Data: contractor_office/halo_training/make_offline_grpo_dataset.py (train jobs only). Each row is one group: the
 # chat up to a branch turn, 8 sampled next turns, and for each the checker's score of the episode the policy then
 # played to the end.
-# Launch: python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-qwen3-4b-instruct-contractor.yaml \
-#   --dataset=<groups.jsonl> --output_dir=<dir>
+# Launch from the repository root, after the generator wrote contractor_office/data/halo/offline-grpo.jsonl:
+#   python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-qwen3-4b-instruct-contractor.yaml \
+#     --output_dir=<dir>
 
 # --- Model ---
 model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
@@ -18,7 +19,7 @@ bf16: true
 
 # --- Dataset ---
 dataset:
-- contractor-office-offline-grpo.jsonl
+- contractor_office/data/halo/offline-grpo.jsonl
 tools_field: tools          # the sim's 29 tool schemas, rendered by the chat template as at sampling time
 remove_unused_columns: false
 

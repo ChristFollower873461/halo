@@ -30,7 +30,7 @@ class Sampling:
 
 class Completion(NamedTuple):
     text: str
-    finish_reason: str  # "stop" or "length"
+    finish_reason: str  # "stop" (ended on a stop token); anything else ("length", "abort") is a cut turn
 
 
 class ChatRenderer:
@@ -83,7 +83,7 @@ class VLLMEngine:
         async for out in self.llm.generate({"prompt_token_ids": prompt_ids}, params, request_id=str(next(self._ids))):
             final = out
         o = final.outputs[0]
-        return Completion(o.text, "length" if o.finish_reason == "length" else "stop")
+        return Completion(o.text, "stop" if o.finish_reason == "stop" else str(o.finish_reason))
 
     def run(self, coroutine):
         return self.loop.run_until_complete(coroutine)

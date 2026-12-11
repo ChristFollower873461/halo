@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Score a model on the contractor-office held-out jobs with the deterministic checker.
 
-    python contractor_office/halo_training/eval_heldout.py --model Qwen/Qwen3-1.7B --seeds 0 1 2
+    python contractor_office/halo_training/eval_heldout.py --model Qwen/Qwen3-4B-Instruct-2507 --seeds 0 1 2
 
 Every held-out job (80, `data/jobs/heldout.jsonl`) runs once per seed with its own task type. The seed fixes the
 sampling; the episodes themselves are the same for every seed. The score of an episode is the checker's `total`
 (0 to 1, SCORING.md); a safety violation costs 0.25 of it and is also counted. Prints one JSON summary and writes
-per-episode reports under --out (outside the repository by default).
+per-episode reports under --out (outside the repository by default). A LoRA run is merged first
+(scripts/after_training/merge_peft_adapters.py). The model's chat template must have no thinking switch
+(check_token_parity.py).
 """
 from __future__ import annotations
 
@@ -44,6 +46,8 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> dict:
     args = parse_args(argv)
+    if (Path(args.model) / "adapter_config.json").exists():
+        raise SystemExit(f"{args.model} is a LoRA adapter: merge it with scripts/after_training/merge_peft_adapters.py")
     kwargs = {"max_model_len": args.max_model_len, "gpu_memory_utilization": args.gpu_memory_utilization} \
         if args.engine == "vllm" else {}
     engine = make_engine(args.engine, args.model, revision=args.revision, **kwargs)
