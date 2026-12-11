@@ -16,3 +16,4 @@ extend = "../pyproject.toml"
 "contractor_sim/*.py" = ["PLC0415"]
 "halo_training/restore_base_files.py" = ["T20"]
 "halo_training/replay_groups.py" = ["T20"]
+"halo_training/compare_validation.py" = ["T20"]
