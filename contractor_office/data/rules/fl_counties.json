@@ -1,0 +1,486 @@
+{
+ "marion_county_fl": {
+  "residential_in_ground_pool": {
+   "permit_required": true,
+   "exemptions": "None for residential in-ground pools (FBC storable/portable pool exemption does not apply).",
+   "documents": [
+    "Building Permit Application via Marion County Civic Access",
+    "Residential Swimming Pool, Spa, and Hot Tub Safety Act Requirement Form (homeowner barrier acknowledgment)",
+    "Signed and sealed engineered structural plans (rebar, beam/shell dimensions, equipment/drainage)",
+    "Site/plot plan showing setbacks and easements",
+    "Contractor license registration or Owner-Builder affidavit",
+    "Recorded Notice of Commencement before first inspection (if direct contract > $5,000)",
+    "UNVERIFIED: full line-item checklist from marionfl.org pool PDF (403 to automated fetch)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Before first inspection (recorded with Marion County Clerk and copy filed with Building Safety; cannot be required before permit issuance per Fla. Stat. 713.135(1)(e)-(f))",
+    "post_on_site": "Certified copy or notarized statement + copy posted on job site before first inspection (Fla. Stat. 713.13(1)(a), 713.135(1)(a))"
+   },
+   "fees": "UNVERIFIED: governed by Resolutions 18-R-044, 20-R-207, and temporary 50% sq-ft reduction 25-R-295 (Oct 1, 2025 - Sep 30, 2027), plus 1.0% FBC + 1.5% DBPR state surcharges (min $2.00 each); double fee for work without permit",
+   "inspections": [
+    "UNVERIFIED exact county codes \u2014 FBC/Marion phases: Excavation / Steel & Shell Bonding (must pass before gunite/shotcrete pour)",
+    "Underground Plumbing Pressure Test & Underground Electrical (before backfill)",
+    "Pool Deck & Equipotential Bonding (must pass before deck pour)",
+    "Pool Safety Barrier (F.S. 515.27) & Final Electrical",
+    "Final Pool / Certificate of Completion"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED: no official Marion County rejection-reasons list published; on-site inspection requires clear access, Building Safety-stamped plans, Permit Inspection Record card, and restrained pets"
+   ],
+   "request_method": "Online via Marion County Civic Access (https://permits.marionfl.org); phone (county phone line); official cut-off time and lead time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/forms",
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/permitting-faqs",
+    "https://www.marionfl.org/doing-business/building-permits",
+    "https://marioncounty-fl.elaws.us/code/coor_ch5.5_artii_sec5.5-36",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0700-0799/0713/Sections/0713.135.html",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0515/Sections/0515.27.html"
+   ]
+  },
+  "residential_reroof": {
+   "permit_required": true,
+   "exemptions": "Ordinary minor roof repairs of 100 sq. ft. or less are exempt per Marion County Permitting FAQs; statewide non-structural repair exemption < $7,500 (Fla. Stat. 553.79(1)(g)) requires written request and excludes flood zones and structural work.",
+   "documents": [
+    "Building Permit Application via Marion County Civic Access",
+    "Roofing Permit Checklist (marionfl.org Forms)",
+    "Florida Product Approvals (FL#/NOA) for roofing materials and underlayment",
+    "Roofing Deck Nailing Affidavit",
+    "Contractor license registration or Owner-Builder affidavit",
+    "Recorded Notice of Commencement before first inspection (if direct contract > $5,000)",
+    "UNVERIFIED: complete line-item checklist from marionfl.org Roofing PDF (403 to automated fetch)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Before first inspection (recorded with Marion County Clerk and copy filed with Building Safety per Fla. Stat. 713.135(1)(e))",
+    "post_on_site": "Certified copy or notarized statement + copy posted on job site before first inspection"
+   },
+   "fees": "UNVERIFIED: governed by Resolutions 18-R-044, 20-R-207, and 25-R-295 + state surcharges (1.0% + 1.5%, min $2.00 each); double fee for work without permit",
+   "inspections": [
+    "UNVERIFIED exact county codes \u2014 typical sequence: Roof Deck Nailing / Sheathing (or Deck Nailing Affidavit)",
+    "Roofing Dry-In / In-Progress (underlayment & flashing before covering)",
+    "Roofing Final"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED: no official Marion County rejection-reasons list published; missing stamped plans or Permit Inspection Record card on site fails inspection"
+   ],
+   "request_method": "Online via Marion County Civic Access (https://permits.marionfl.org); phone (county phone line); official cut-off time and lead time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/forms",
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/permitting-faqs",
+    "https://www.marionfl.org/doing-business/building-permits",
+    "https://marioncounty-fl.elaws.us/code/coor_ch5.5_artii_sec5.5-36",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0553/Sections/0553.79.html",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0700-0799/0713/Sections/0713.135.html"
+   ]
+  },
+  "residential_fence": {
+   "permit_required": "UNVERIFIED for standard non-pool fences (marionfl.org lists a 'Fence wall entry way' permit checklist; pool barrier fences always require a permit per F.S. 515.27)",
+   "exemptions": "UNVERIFIED exact county height exemption (secondary sources conflict on <= 6 ft vs <= 7 ft); statewide Fla. Stat. 553.79(1)(g) exempts non-structural single-family work < $7,500 outside flood hazard areas only with written request; zoning setbacks, easements, and sight triangles always apply.",
+   "documents": [
+    "Building Permit Application via Civic Access ('Fence wall entry way' category)",
+    "Site plan / survey showing property lines, setbacks, easements, and height",
+    "Engineered drawings if masonry/structural wall",
+    "Recorded Notice of Commencement before first inspection (if direct contract > $5,000)",
+    "UNVERIFIED: full line-item checklist from marionfl.org 'Fence wall entry way' PDF (403 to automated fetch)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Before first inspection (if permitted and direct contract > $5,000 per Fla. Stat. 713.135(1)(e))",
+    "post_on_site": "Certified copy or notarized statement + copy posted on job site before first inspection"
+   },
+   "fees": "UNVERIFIED: governed by Resolutions 18-R-044, 20-R-207, and 25-R-295 + state surcharges",
+   "inspections": [
+    "UNVERIFIED: official Marion County fence inspection sequence not directly verifiable (typically Footing if structural/masonry + Final/setback & pool-barrier check if applicable)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED: no official Marion County rejection-reasons list published"
+   ],
+   "request_method": "Online via Marion County Civic Access (https://permits.marionfl.org); phone (county phone line); official cut-off time and lead time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/forms",
+    "https://www.marionfl.org/doing-business/building-permits",
+    "https://marioncounty-fl.elaws.us/code/coor_ch5.5_artii_sec5.5-36",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0553/Sections/0553.79.html",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0515/Sections/0515.27.html"
+   ]
+  },
+  "screen_enclosure_pool_cage": {
+   "permit_required": true,
+   "exemptions": "Rescreening mesh only on an existing permitted frame without structural alteration is ordinary minor maintenance; new enclosures or structural framing require a permit.",
+   "documents": [
+    "Building Permit Application via Civic Access ('Aluminum structure' category)",
+    "Site-specific signed and sealed engineered wind-load drawings (FBC 8th Edition)",
+    "Property site plan showing setbacks and easements",
+    "Florida Product Approvals for structural/cladding components as applicable",
+    "Contractor license registration or Owner-Builder affidavit",
+    "Recorded Notice of Commencement before first inspection (if direct contract > $5,000)",
+    "UNVERIFIED: complete line-item checklist from marionfl.org 'Aluminum structure' PDF (403 to automated fetch)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Before first inspection (recorded with Marion County Clerk and copy filed with Building Safety per Fla. Stat. 713.135(1)(e))",
+    "post_on_site": "Certified copy or notarized statement + copy posted on job site before first inspection"
+   },
+   "fees": "UNVERIFIED: governed by Resolutions 18-R-044, 20-R-207, and temporary 50% sq-ft reduction 25-R-295 (Oct 1, 2025 - Sep 30, 2027) + state surcharges",
+   "inspections": [
+    "UNVERIFIED: official Marion County screen-enclosure inspection codes not directly verifiable (standard FBC sequence: Footing/Foundation before pour -> Framing/Anchors & Bonding if pool cage -> Final / Pool Barrier compliance)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED: no official Marion County rejection-reasons list published; missing stamped plans or Permit Inspection Record card on site fails inspection"
+   ],
+   "request_method": "Online via Marion County Civic Access (https://permits.marionfl.org); phone (county phone line); official cut-off time and lead time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/forms",
+    "https://www.marionfl.org/agencies-departments/departments-facilities-offices/building-safety/permitting-faqs",
+    "https://www.marionfl.org/doing-business/building-permits",
+    "https://marioncounty-fl.elaws.us/code/coor_ch5.5_artii_sec5.5-36",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0700-0799/0713/Sections/0713.135.html"
+   ]
+  }
+ },
+ "alachua_county_fl": {
+  "residential_in_ground_pool": {
+   "permit_required": true,
+   "exemptions": "None for residential in-ground pools. Screen enclosures require a separate permit; gas requires separate permit if homeowner-contracted.",
+   "documents": [
+    "Online Building Permit Application via Citizenserve (.PDF submittals, min. 11x17 scale)",
+    "Site Plan (owner name, address, North arrow, property boundaries, setbacks, well/septic, flood zone, existing & proposed structures)",
+    "FL-licensed Design Professional signed & sealed engineering (electronic/digital seal; generic engineering OK unless within angle of repose of existing foundations): depth/distance to foundations, footing/pad rebar, shell rebar/concrete thickness/type, pipe sizing, TDH/volume/efficiency, entrapment protection & VGB Act compliance",
+    "Safety Information (glazing distances within 60 in. of water/walking surface, Pool Barrier details, Dwelling Access protection details, accessories) + Swimming Pool Compliance Form",
+    "Licensed electrical subcontractor listed (if disconnect added/upgraded) & Pool Electric / Gas Contractor Affidavits as applicable",
+    "Owner-Builder Affidavit (if owner-built)",
+    "Recorded Notice of Commencement uploaded to Citizenserve before scheduling inspections (allow up to 24 hrs review; required if > $5,000)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded with Alachua County Clerk of Court and uploaded to Citizenserve (up to 24 hr review) before inspections can be scheduled",
+    "post_on_site": "Posted on job site before first inspection (FBC-B105.8 / Fla. Stat. 713.135)"
+   },
+   "fees": "Flat rate $380.00 (includes minimum required inspections) + 20% plan review fee ($76.00) when plan review required + 1.0% FBC ($2 min) + 1.5% DBPR ($2 min) state surcharges; $90.00 re-inspection fee; $90.00 extension/reissuance fee; 100% penalty for work without permit",
+   "inspections": [
+    "1305 - Pool Bond/Steel (Shell Inspection): must pass before concrete/gunite pour (rebar, min 3 in. cover, 4 equidistant 8 AWG bonds, main drain & >=35 psi pressure test, temp safety barricade)",
+    "4395 - Plumbing Underground (may be combined with 1305; virtual accepted): exposed piping to equipment at >=35 psi water/air, temp barricade",
+    "2050 - Pool Equipotential Bond: 8 AWG loop 18-24 in. from inside wall, 4-6 in. deep, >=4 uniform attachments, concrete deck excavated, temp barricade",
+    "1315 - Pool Deck: must pass before deck pour (compacted fill, termite treatment cert on site, metal within 5 ft bonded, underground electric protected, temp barricade)",
+    "1005 - Foundation Footing (if retaining walls or screen enclosure footings included)",
+    "9000 - Final: pool running/operational, permanent pool & dwelling safety barriers complete, glazing within 5 ft protected, anti-entrapment docs on site, equipment anchored, all metal/screen enclosure bonded, GFCI & NEC 680.21(C) motor GFCI verified"
+   ],
+   "rejection_reasons": [
+    "Permit card or NOC not posted on site (FBC-B105.7, B105.8)",
+    "Approved construction documents or product approvals/manufacturer instructions missing on site (FBC-B107.3.1, FAC 61G20-3)",
+    "Address identification not legible from street (FBC-R319.1)",
+    "Equipotential bond conductor not 4-6 in. deep at 18-24 in. from wall or missing 4 uniform connections / 9 sq. in. water bond (NEC 680.26)",
+    "Pool barrier gaps/openings/climbable features (FBC-R4501.17.1.2), gate not self-closing or latch < 54 in. on pool side (FBC-R4501.17.1.8), or missing pool alarm (FBC-R4501.17.1.9(3))",
+    "Work not ready, does not match permitted scope, or previous items uncorrected (re-inspection fee required)",
+    "Contractor blocked from new permits if any prior pool/building permits expired without a Final"
+   ],
+   "request_method": "Online via Citizenserve (https://www.citizenserve.com/alachuacounty); virtual accepted for 4395 Plumbing Underground; next-business-day turnaround (SOP 3.4); Private Provider cutoff 1:30 a.m. same day; exact regular Citizenserve daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_In-Ground_Residential_Pool_Plan_Exam_Checklist.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_In-Ground_Residential_Pool_Inspection_Checklist.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Pool_Req_Checklist.pdf",
+    "https://growth-management.alachuacounty.us/Building/BuildingFeeSchedule",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Notice_of_Commencement_Requirements.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Common_Inspection_Comments.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/AlachuaCountyBuildingCodeFinal.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Alachua_County_Private_Provider_SOP_2025.pdf"
+   ]
+  },
+  "residential_reroof": {
+   "permit_required": true,
+   "exemptions": "Minor non-structural roof repairs < $7,500 without structural sheathing replacement (Fla. Stat. 553.79(1)(g); full re-roof never exempt even if < $7,500; >25% replacement requires full roof per FBC-EB 706.1.1); mobile home roofing is exempt per Alachua County policy; excluded from Pre-Application Screening (PAS).",
+   "documents": [
+    "Online Permit Application via Citizenserve (.PDF)",
+    "Roofing Scope of Work document (existing material removed, replacement material & underlayment, area in squares, rough sketch with slopes & dimensions)",
+    "Florida Product Approvals for finish roofing, underlayment, drip edge, skylights, vents, etc.",
+    "Manufacturer's Florida Installation Instructions for all products (must match on-site products)",
+    "FL-licensed design professional structural repair plan (if trusses, rafters, or structural members are repaired/replaced)",
+    "Notarized Alachua County Roof Inspection Affidavit (verifying FEBC 706.7.1 deck re-nailing: 2-1/4 in. 8d ring-shank nails at 6 in. o.c.) uploaded to Citizenserve and on site",
+    "Owner-Builder Affidavit (if owner-built)",
+    "Recorded Notice of Commencement uploaded to Citizenserve before scheduling inspections (checklist states $5,000 or more; F.S. 713.135 > $5,000)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded with Alachua County Clerk and uploaded to Citizenserve before inspections can be scheduled (up to 24 hr review)",
+    "post_on_site": "Posted on job site before first inspection (FBC-B105.8)"
+   },
+   "fees": "Flat rate $220.00 (New or Repair Residential Roof; includes minimum required inspections) + 1.0% FBC ($2 min) + 1.5% DBPR ($2 min) state surcharges; $90.00 re-inspection fee; $90.00 extension fee; 100% penalty for work without permit",
+   "inspections": [
+    "(Conditional - Townhouses only) Roof Sheathing (virtual eligible): must pass BEFORE any underlayment is placed (fire separation FBC 706.4.1.1; no vents/penetrations within 4 ft of firewall FBC 706.5)",
+    "(Conditional - Structural repair only) Framing Inspection: must pass BEFORE roof deck covering",
+    "1000 - In Progress (virtual eligible via VuSpex): tear-off after some underlayment, flashing, drip edge (min 3 in. lap, max 4 in. o.c.) & starter strip installed; recover at 1/3 to 1/2 underway; metal after purlins fastened. Skipping requires removing >=100 sq. ft. of roofing (photos NOT accepted)",
+    "9000 - Final: verifies completed roof, flashing (FBC R903), previous inspections, manufacturer instructions on site, permit card posted, and notarized Roof Inspection Affidavit uploaded (ladders not required; all fees must be paid first)"
+   ],
+   "rejection_reasons": [
+    "Uploaded Florida Product Approvals do not match materials on site (causes Fail on 1000 In Progress)",
+    "Missing or un-notarized Alachua County Roof Inspection/Nailing Affidavit uploaded to Citizenserve (FBC-B107.2.1)",
+    "Missing manufacturer installation instructions on site (or poor signal blocking Citizenserve access)",
+    "Missing kickout flashing at wall/roof intersections (FBC-R903.2.1) or improper drip edge overlap/fastening (FBC-R905.2.8.5)",
+    "Skipped 1000 In Progress inspection (requires >=100 sq. ft. tear-off; photos rejected)",
+    "Unpaid fees blocking online Final inspection scheduling; after-the-fact permits not issued for completed unpermitted roofs"
+   ],
+   "request_method": "Online via Citizenserve (https://www.citizenserve.com/alachuacounty); virtual inspections via VuSpex supported for 1000 In Progress and townhouse Roof Sheathing (cannot reschedule time slot same day); forgotten in-progress may be added same day by calling (county phone line) early (may incur $130/hr 2-hr min overtime fee); exact regular daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_20260902113548_Reroof_inspection_checklist_9-26.pdf",
+    "https://growth-management.alachuacounty.us/Building/BuildingFeeSchedule",
+    "https://growth-management.alachuacounty.us/Building/VirtualInspection",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Common_Inspection_Comments.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Notice_of_Commencement_Requirements.pdf",
+    "https://growth-management.alachuacounty.us/Building/NewPermitTool"
+   ]
+  },
+  "residential_fence": {
+   "permit_required": true,
+   "exemptions": "No local height-based fence exemption in Alachua County Building Code Ch. 331 Sec. 105.2 (only non-structural repair/replacement < $500 locally exempt). Statewide Fla. Stat. 553.79(1)(g) exempts non-structural single-family work < $7,500 outside flood hazard areas only upon written exemption request (pool barriers and structural/masonry walls not exempt). Must always comply with ULDC Sec. 407.07 (heights, setbacks, sight triangles).",
+   "documents": [
+    "Online Building Permit Application via Citizenserve",
+    "Site plan showing property boundaries, setbacks, easements, and fence location/height",
+    "Engineered drawings if masonry/structural wall",
+    "Pool barrier specifications (if serving as pool safety barrier)",
+    "Contractor registration or Owner-Builder Affidavit",
+    "Recorded Notice of Commencement uploaded to Citizenserve before scheduling inspections (if > $5,000)",
+    "UNVERIFIED: no standalone fence-only checklist PDF published on growth-management.alachuacounty.us"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded with Alachua County Clerk and uploaded to Citizenserve before inspections can be scheduled (up to 24 hr review)",
+    "post_on_site": "Posted on job site before first inspection (FBC-B105.8)"
+   },
+   "fees": "$150.00 minimum base permit fee + $4.40 per $1,000 valuation ($0-$100,000) + 20% plan review fee (if required) + 1.0% FBC ($2 min) + 1.5% DBPR ($2 min) state surcharges; $90.00 re-inspection fee; $90.00 extension fee",
+   "inspections": [
+    "UNVERIFIED dedicated fence-only code sequence \u2014 general county codes: 1005 Foundation Footing (if masonry/concrete footing poured) -> 9000 Final (setbacks, ULDC 407.07, and FBC-R4501.17 pool-barrier check if applicable)"
+   ],
+   "rejection_reasons": [
+    "Permit card, NOC, or approved plans missing on site (FBC-B105.7, B105.8, B107.3.1)",
+    "If pool barrier: gaps/openings (FBC-R4501.17.1.2) or non-self-closing gate / latch < 54 in. on pool side (FBC-R4501.17.1.8)",
+    "UNVERIFIED: no fence-specific plan-review rejection list published"
+   ],
+   "request_method": "Online via Citizenserve (https://www.citizenserve.com/alachuacounty); next-business-day turnaround; exact regular Citizenserve daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://growth-management.alachuacounty.us/formsdocs/AlachuaCountyBuildingCodeFinal.pdf",
+    "https://growth-management.alachuacounty.us/Building/BuildingFeeSchedule",
+    "https://growth-management.alachuacounty.us/Building/Permits",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Notice_of_Commencement_Requirements.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Common_Inspection_Comments.pdf",
+    "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0553/Sections/0553.79.html"
+   ]
+  },
+  "screen_enclosure_pool_cage": {
+   "permit_required": true,
+   "exemptions": "Requires a separate building permit from the swimming pool permit. Screen pool/porch enclosures on existing permitted foundations are excluded from Pre-Application Screening (PAS). Non-structural screen mesh repairs < $500 exempt (Ch. 331 Sec. 105.2).",
+   "documents": [
+    "Online Building Permit Application via Citizenserve (.PDF, min. 11x17 scale)",
+    "Pre-Application Screening (PAS) only if NOT on an existing permitted pool/porch foundation",
+    "Site Plan (existing structures, easements, septic/well, setbacks, enclosure footprint)",
+    "Signed & sealed FL PE/architect wind-load and structural engineering drawings (digital/electronic seal) including footings/anchoring",
+    "Florida Product Approvals & manufacturer installation instructions",
+    "Licensed contractor registration (Aluminum Specialty / Residential / Building / General) or Owner-Builder Affidavit",
+    "Recorded Notice of Commencement uploaded to Citizenserve before scheduling inspections (if > $5,000)",
+    "UNVERIFIED: no standalone screen-enclosure-only checklist PDF published on growth-management.alachuacounty.us"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded with Alachua County Clerk and uploaded to Citizenserve before inspections can be scheduled (up to 24 hr review)",
+    "post_on_site": "Posted on job site before first inspection (FBC-B105.8)"
+   },
+   "fees": "$150.00 minimum base permit fee (specifically covers aluminum permits) + $4.40 per $1,000 valuation ($0-$100,000) + 20% plan review fee + 1.0% FBC ($2 min) + 1.5% DBPR ($2 min) state surcharges; $90.00 re-inspection fee; $90.00 extension fee",
+   "inspections": [
+    "1005 - Foundation Footing (if new footings poured \u2014 must pass before concrete pour)",
+    "UNVERIFIED: any Alachua-specific intermediate aluminum anchor/framing inspection code",
+    "9000 - Final (structural compliance per approved plans, electrical bonding of entire aluminum enclosure if around pool, and self-closing/54 in. latching doors if serving as pool barrier)"
+   ],
+   "rejection_reasons": [
+    "Permit card, NOC, approved plans, or product approvals missing on site (FBC-B105.7, B105.8, B107.3.1, FAC 61G20-3)",
+    "Screen enclosure not electrically bonded to pool grid (NEC 680.26 / Pool Inspection Checklist)",
+    "Non-compliant pool-barrier screen doors or gaps (FBC-R4501.17.1.2, R4501.17.1.8)",
+    "Work not installed per approved engineered documents or manufacturer instructions (FBC-B107.4)"
+   ],
+   "request_method": "Online via Citizenserve (https://www.citizenserve.com/alachuacounty); next-business-day turnaround; exact regular Citizenserve daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_In-Ground_Residential_Pool_Plan_Exam_Checklist.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_In-Ground_Residential_Pool_Inspection_Checklist.pdf",
+    "https://growth-management.alachuacounty.us/Building/BuildingFeeSchedule",
+    "https://growth-management.alachuacounty.us/Building/NewPermitTool",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Res_Req_Checklist2.pdf",
+    "https://growth-management.alachuacounty.us/formsdocs/BLD_Common_Inspection_Comments.pdf"
+   ]
+  }
+ },
+ "lake_county_fl": {
+  "residential_in_ground_pool": {
+   "permit_required": true,
+   "exemptions": "None for residential in-ground pools. Only storable swimming/wading pools (on/above ground <= 42 in. max depth, or nonmetallic molded polymeric / inflatable fabric walls) are exempt under Lake County Code Sec. 6-22 / FBC 105.2 #5 (electrical work other than cord-and-plug still requires permit).",
+   "documents": [
+    "Building Permit Application signed by license holder/authorized agent (in-office staff notarization required for owner-builders; all subcontractors listed at submittal)",
+    "Owner-Builder Disclosure Statement (if owner-builder)",
+    "Notice of Commencement (recorded & certified for job value > $5,000; signed by owner or sunbiz.org authorized corporate member)",
+    "Construction Plans signed & sealed by FL architect or engineer (digital via OPRS or wet/raised seal paper in office; applicant prints approved set for job site)",
+    "Equipment Manufacturer Specification Sheets (main drain, pump, filter, heater)",
+    "Total Dynamic Head (TDH) Calculations",
+    "Pool Layout (if not indicated in construction plans)",
+    "Zoning Clearance & Approved Plot Plan from Office of Planning & Zoning (valid ONLY 30 days for residential pool building submittal)",
+    "Septic Permit or Approval (if applicable \u2014 FL Dept. of Health signature on page 1 of Zoning Clearance)",
+    "Green Swamp Area of Critical State Concern approval (if applicable)",
+    "Safety barrier documentation on site during building inspections"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded and certified before first inspection (signed by property owner or sunbiz.org authorized corporate member)",
+    "post_on_site": "Posted on job site before first inspection (Fla. Stat. 713.13 / 713.135)"
+   },
+   "fees": "Flat rate $269.00 (Private In-Ground Swimming Pool and/or Spa, includes electric; FY 2026 Adopted Schedule) + 1.0% BCSF + 1.5% BCAIF state surcharges; $95.00 plan check deposit credited at issuance; $66.00 reinspection fee; $61.00 extension fee (<= 90 days); $100.00 expired final-only close-out fee; double permit fee for work without permit",
+   "inspections": [
+    "(Conditional - if not lot-grading exempt) 114 - PW Pregrade Non-Structural",
+    "(Conditional) 110 - Footer/Foundation & 113 - Stem Wall Fill",
+    "191 - Pool Steel / Ground (must pass before concrete/gunite pour)",
+    "193 - Underground Pipe / Open Ditch (PL) & 250 - Underground Electric (EL) (before backfill)",
+    "192 - Deck / Bonding / Steel (must pass before deck pour)",
+    "(Conditional) 195 - Pool Light Bond (EL) & 238 - Electric Rough (EL)",
+    "196 - Pool Safety Check / Electric Safety (door/window alarms, screen room doors, barriers)",
+    "280 - Electric Final (EL)",
+    "(Conditional - if lot grading required) 511 - Final Lot Grading (must pass prior to Final)",
+    "998 - Swimming Pool Final (and 999 - Final Building if applicable)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED county-published top-rejection list; documented deficiency/disapproval triggers: Zoning Clearance expired (> 30 days), missing TDH or equipment spec sheets, missing DOH septic sign-off on Zoning Clearance, missing printed stamped approved plans or plot plan on site, code 81 field disapproval (e.g. drainage line intruding in pool excavation); OPRS resubmittals rejected without BF31 Letter of Transmittal + itemized comment responses"
+   ],
+   "request_method": "Online via OPRS (https://mcdplus.lakecountyfl.gov/oprs_PT/) or phone (county phone line) (Building Services main: (county phone line)); next business day; after-hours requires BF59 48 hrs prior ($65/hr, 3-hr min); exact daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://cdn.lakecountyfl.gov/media/41safeho/cl15-pool-permit-checklist-ada.pdf",
+    "https://cdn.lakecountyfl.gov/media/jjxphp10/residential-work-exempt-from-permits.pdf",
+    "https://cdn.lakecountyfl.gov/media/4htn5tit/_fy-2026-fee-schedule-adopted-1.pdf",
+    "https://c.lakecountyfl.gov/offices/building_services/permit_report.ashx?type=history&number=2023090700",
+    "https://c.lakecountyfl.gov/offices/building_services/permit_report.ashx?type=history&number=2023090696",
+    "https://cdn.lakecountyfl.gov/media/f2qn3axp/bf31-letter-of-transmittal.pdf",
+    "https://www.lakecountyfl.gov/181/Permitting-Process",
+    "https://www.lakecountyfl.gov/DocumentCenter/View/155/After-Hour-Inspection-Request-BF59-PDF"
+   ]
+  },
+  "residential_reroof": {
+   "permit_required": true,
+   "exemptions": "No local square-footage roofing repair exemption in Lake County Code Sec. 6-22 (Residential Work Exempt from Permits). Statewide Fla. Stat. 553.79(1)(g) exempts non-structural single-family repairs < $7,500 outside flood hazard areas only with written exemption request.",
+   "documents": [
+    "Building Permit Application (typically auto-issued online unless in a flood zone) + Owner-Builder Disclosure Statement (if owner-builder)",
+    "Form BF61 - Reroof Scope of Work & Reroofing Inspection Affidavit (signed by license holder/PE/architect/Ch. 468 inspector or owner-builder and NOTARIZED, declaring FBCR 905.1.1 underlayment method and FBCEB 706.7 compliance)",
+    "Florida Product Approval numbers (FL#) and manufacturer installation instructions (or master-filed system / site-specific engineering) on site",
+    "Printed/digital progress photographs of each roof plane with permit or address number marked on deck and a ruler/measuring device confirming sheathing re-nailing (#8d max 6 in. o.c. for detached SFR built before March 1, 2002), underlayment, purlins/insulation, drip edge, and valley flashing overlaps",
+    "Recorded Notice of Commencement (if job value > $5,000)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded and certified before first inspection (Fla. Stat. 713.135)",
+    "post_on_site": "Posted on job site before first inspection"
+   },
+   "fees": "$0.03 per square foot ($100.00 minimum residential permit fee; FY 2026 Adopted Schedule) + 1.0% BCSF + 1.5% BCAIF state surcharges; $66.00 reinspection fee; $61.00 extension fee; $100.00 expired final-only close-out fee; double fee for work without permit",
+   "inspections": [
+    "(Conditional - if damaged decking replaced) Roof Decking / Sheathing Inspection (per BF61)",
+    "(Conditional - 2:12 to 4:12 slope) Multi-Layer Underlayment Inspection or digital photo verification (no shingles under 2:12)",
+    "Final Roofing Inspection (mandatory; notarized BF61 + product approval instructions + ruler-scale progress photos must be on site; exact Lake County numerical code: UNVERIFIED)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED formal county rejection list; BF61 failure triggers: missing notarized BF61 on site at final, missing ruler/measuring device or permit/address marking in progress photos, missing sheathing re-nailing for pre-March 1, 2002 SFR, missing product approval installation instructions on site, or shingles installed on slope < 2:12"
+   ],
+   "request_method": "Online via OPRS (https://mcdplus.lakecountyfl.gov/oprs_PT/) or phone (county phone line); next business day; exact daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://cdn.lakecountyfl.gov/media/s5wnycuq/bf61-reroof-scope-of-work-reroofing-affidavit-fillable-ada.pdf",
+    "https://cdn.lakecountyfl.gov/media/jjxphp10/residential-work-exempt-from-permits.pdf",
+    "https://cdn.lakecountyfl.gov/media/4htn5tit/_fy-2026-fee-schedule-adopted-1.pdf",
+    "https://cdn.lakecountyfl.gov/media/h5xfzksj/fy-2025-adopted-fee-schedule.pdf",
+    "https://www.lakecountyfl.gov/DocumentCenter/View/213/Re-Roof-Permit-Checklist-PDF",
+    "https://www.lakecountyfl.gov/DocumentCenter/View/180/Roofing-Information-and-Guidelines-BF60-PDF"
+   ]
+  },
+  "residential_fence": {
+   "permit_required": false,
+   "exemptions": "EXEMPT under Lake County Code Sec. 6-22(2)(c) (102.2.5-1): masonry/concrete fences <= 4 ft tall and all other fences <= 6 ft tall do NOT require a building permit (zoning and flood rules still apply). Permit IS required for masonry/concrete fences > 4 ft, other fences > 6 ft, retaining walls/seawalls, or pool safety barriers (F.S. 515.27).",
+   "documents": [
+    "(When permit required per CL25 Wall & Fence): Building Permit Application (all subcontractors listed; in-office notarization for owner-builder)",
+    "Owner-Builder Disclosure Statement (if owner-builder)",
+    "Notice of Commencement (recorded & certified if > $5,000; signed by owner or sunbiz.org authorized member)",
+    "Construction Plans signed & sealed by FL architect or engineer (digital via OPRS or wet/raised seal paper in office)",
+    "Zoning Clearance & Approved Plot Plan from Office of Planning & Zoning (valid ONLY 30 days for residential submittal)",
+    "Septic Permit/Approval (if applicable \u2014 FL DOH signature on page 1 of Zoning Clearance)",
+    "Green Swamp Area of Critical State Concern (if applicable) & HOA architectural compliance affidavit (if applicable)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded and certified before first inspection (when permitted and > $5,000)",
+    "post_on_site": "Posted on job site before first inspection"
+   },
+   "fees": "$100.00 for first 100 linear feet (LF) + $30.00 for each additional 50 LF or fraction thereof (Residential Walls and Fences, includes gates & seawalls, excludes fire inspection; FY 2026 Adopted Schedule) + state surcharges; $66.00 reinspection fee; $61.00 extension fee",
+   "inspections": [
+    "UNVERIFIED exact Lake County fence-only code sequence (when permitted: 110 Footer/Foundation prior to concrete pour for masonry/structural walls -> 999 Final Building / pool-barrier verification if applicable)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED formal county rejection list; CL25 deficiency triggers: Zoning Clearance older than 30 days, missing PE/architect signed & sealed plans for tall/structural fences or walls, missing DOH septic sign-off on Zoning Clearance, missing printed approved plans on site"
+   ],
+   "request_method": "Online via OPRS (https://mcdplus.lakecountyfl.gov/oprs_PT/) or phone (county phone line); next business day; exact daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://cdn.lakecountyfl.gov/media/jjxphp10/residential-work-exempt-from-permits.pdf",
+    "https://cdn.lakecountyfl.gov/media/hp1bknks/cl25-walls-and-fence-permit-checklist-ada.pdf",
+    "https://cdn.lakecountyfl.gov/media/4htn5tit/_fy-2026-fee-schedule-adopted-1.pdf",
+    "https://c.lakecountyfl.gov/offices/building_services/permit_report.ashx?type=history&number=2023090696"
+   ]
+  },
+  "screen_enclosure_pool_cage": {
+   "permit_required": true,
+   "exemptions": "None for new screen enclosures or pool cages (not exempt under Lake County Code Sec. 6-22 Residential Work Exempt from Permits).",
+   "documents": [
+    "Building Permit Application (signed by license holder/authorized agent; in-office notarization for owner-builder)",
+    "Owner-Builder Disclosure Statement (if owner-builder)",
+    "Notice of Commencement (recorded & certified for job value > $5,000)",
+    "Signed & sealed FL architect or engineer construction/wind-load plans (digital via OPRS or wet seal paper in office)",
+    "Approved Zoning Permit / Clearance & Plot Plan",
+    "HOA Architectural Review Compliance Affidavit (if applicable) & Septic Permit/Approval (if applicable)",
+    "UNVERIFIED: any additional minor line items on CL17 PDF (View/214 returned 403 to automated fetch)"
+   ],
+   "noc": {
+    "threshold_usd": 5000,
+    "hvac_exception_usd": 15000,
+    "record_before": "Recorded and certified before first inspection (Fla. Stat. 713.135)",
+    "post_on_site": "Posted on job site before first inspection"
+   },
+   "fees": "$0.13 per square foot ($100.00 minimum residential permit fee; FY 2026 Adopted Schedule) + 1.0% BCSF + 1.5% BCAIF state surcharges; $66.00 reinspection fee; $61.00 extension fee; $100.00 expired final-only close-out fee; double fee for work without permit",
+   "inspections": [
+    "UNVERIFIED exact Lake County screen-enclosure-only code sequence (standard Lake sequence: 110 Footer/Foundation prior to pour if new footings/slab -> Bonding if pool cage -> 196 Pool Safety Check if pool barrier -> 999 Final Building)"
+   ],
+   "rejection_reasons": [
+    "UNVERIFIED formal county rejection list; OPRS resubmittals require BF31 Letter of Transmittal + itemized written responses to examiner comments + original deficiency letter; printed stamped plans must be on site for inspections"
+   ],
+   "request_method": "Online via OPRS (https://mcdplus.lakecountyfl.gov/oprs_PT/) or phone (county phone line); next business day; exact daily cut-off clock time: UNVERIFIED",
+   "expiry_days": 180,
+   "sources": [
+    "https://cdn.lakecountyfl.gov/media/4htn5tit/_fy-2026-fee-schedule-adopted-1.pdf",
+    "https://cdn.lakecountyfl.gov/media/h5xfzksj/fy-2025-adopted-fee-schedule.pdf",
+    "https://cdn.lakecountyfl.gov/media/jjxphp10/residential-work-exempt-from-permits.pdf",
+    "https://www.lakecountyfl.gov/DocumentCenter/View/214/Screen-Enclosure-Permit-Checklist-PDF",
+    "https://cdn.lakecountyfl.gov/media/f2qn3axp/bf31-letter-of-transmittal.pdf",
+    "https://www.lakecountyfl.gov/181/Permitting-Process",
+    "https://c.lakecountyfl.gov/offices/building_services/permit_report.ashx?type=history&number=2023090700"
+   ]
+  }
+ }
+}

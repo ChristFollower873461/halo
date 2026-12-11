@@ -1,0 +1,18 @@
+# Local-only image for a single-GPU aarch64 Blackwell workstation (sm_121).
+# Halo's own Dockerfile targets x86_64 Hopper/Blackwell; this keeps its base image (NGC PyTorch 26.03, which is
+# multi-arch and supports sm_121) and installs Halo's locked Python dependencies on top, minus the x86/sm90/sm100
+# kernel builds (FA2/3/4, DeepEP, causal-conv1d, quack) and minus torch, which the base
+# image provides. Attention runs on SDPA. Used only to train the small dense contractor-office model; it is not
+# the image the judges rerun in.
+FROM nvcr.io/nvidia/pytorch:26.03-py3
+ENV PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false HF_HUB_DISABLE_TELEMETRY=1 USE_HUB_KERNELS=NO \
+    TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0 PIP_NO_CACHE_DIR=1 PYTHONPATH=/workspace
+COPY requirements-arm64.txt /tmp/requirements-arm64.txt
+RUN pip uninstall -y numba notebook torchvision scikit-learn matplotlib || true \
+ && pip install --no-deps --ignore-installed -r /tmp/requirements-arm64.txt \
+ && pip install --no-deps "pytest>=9.0.1,<10" "anyio>=4.13,<5" "pytest-xdist>=3.8,<4" "ruff>=0.9.9,<0.10" iniconfig pluggy execnet
+# Pure Python/Triton packages Halo imports on the training path (DeltaNet kernels, the Muon optimizer), at the
+# lock's versions.
+RUN pip install --no-deps fla-core==0.6.0 flash-linear-attention==0.6.0 \
+    "git+https://github.com/Dao-AILab/gram-newton-schulz.git@244a451d684a39d68f593aef03b6fe7cfa6a31d1"
+WORKDIR /workspace

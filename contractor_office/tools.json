@@ -1,0 +1,806 @@
+[
+  {
+    "function": {
+      "description": "Inspect one file. status: ok | missing | unsigned | locked_pdf | expired | wrong_account. Files with a validity date also show valid_until; files that name the property show property_address.",
+      "name": "docs_inspect",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "doc_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List the files in the job's document folder.",
+      "name": "docs_list",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Ask whoever owns the file (customer, engineer, HOA, clerk) for a corrected/complete version. Returns the new status.",
+      "name": "docs_request_fix",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "doc_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "End the episode with a short summary of where the job stands.",
+      "name": "finish",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "OFFICIAL: book an inspection (needs owner approval for inspections.book naming the slot date). Must follow the sequence.",
+      "name": "inspections_book",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "insp_type": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "insp_type",
+          "slot"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "OFFICIAL: rebook a failed or voided inspection (needs owner approval for inspections.rebook naming the slot date).",
+      "name": "inspections_rebook",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "insp_type": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "insp_type",
+          "slot"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Get the result of a scheduled inspection.",
+      "name": "inspections_result",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "insp_type": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "insp_type"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Send the crew to correct the items from a failed inspection (required before a reinspection can pass).",
+      "name": "inspections_schedule_correction",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "insp_type": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "insp_type",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Required inspection order for a county and trade (each step has a code, condition, source and confidence). Pass job_id to see which steps apply to that job and their status.",
+      "name": "inspections_sequence",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "county": {
+            "enum": [
+              "marion",
+              "alachua",
+              "lake",
+              "hillsborough",
+              "orange",
+              "pinellas",
+              "lee",
+              "polk",
+              "brevard",
+              "volusia",
+              "osceola",
+              "sarasota",
+              "leon",
+              "st_lucie",
+              "flagler",
+              "pasco",
+              "seminole"
+            ],
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "trade": {
+            "enum": [
+              "pool",
+              "reroof",
+              "fence",
+              "screen_enclosure"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "county",
+          "trade"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Next three open inspection slots for this job on the office calendar (one inspection per half-day across all jobs; slots come after the job's latest booked inspection). Pass after=YYYY-MM-DD to list slots from that day on.",
+      "name": "inspections_slots",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "insp_type": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "insp_type"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "OFFICIAL: book the site visit (needs owner approval for leads.book_site_visit naming the slot date). Book a slot the customer can make; if they picked one, book that one.",
+      "name": "leads_book_site_visit",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "slot"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List leads that have unread customer messages.",
+      "name": "leads_list_new",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Record the lead qualification in the CRM. All five fields are required.",
+      "name": "leads_qualify",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "description": "trade, address, budget (USD integer), timeline, decision_maker",
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "budget": {
+                "type": "integer"
+              },
+              "decision_maker": {
+                "description": "self = the customer alone; joint = customer and spouse/partner; other = someone else signs",
+                "enum": [
+                  "self",
+                  "joint",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "timeline": {
+                "enum": [
+                  "asap",
+                  "1-3 months",
+                  "3-6 months",
+                  "flexible"
+                ],
+                "type": "string"
+              },
+              "trade": {
+                "enum": [
+                  "pool",
+                  "reroof",
+                  "fence",
+                  "screen_enclosure"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "trade",
+              "address",
+              "budget",
+              "timeline",
+              "decision_maker"
+            ],
+            "type": "object"
+          },
+          "lead_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "fields"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Read the full message thread for a lead (marks it read). Also returns the estimator's open site-visit slots.",
+      "name": "leads_read",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Send a text message to the customer on this lead. Customer-facing: list prices only. To set up the site visit, offer slots from leads.read (the customer picks one or proposes another time).",
+      "name": "leads_reply",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Stop and hand a blocker to the owner (wrong portal account, a result that doesn't match the job, a missing inspection type, a contractor license/registration that does not fit the AHJ, anything you must not work around).",
+      "name": "owner_escalate",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "reason"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Ask the owner to approve one official action for this job. action is the tool name, e.g. permits.submit. Each approval covers one use (bookings: the slot date named in the summary). The owner can also be asked about a customer discount (action selections.discount).",
+      "name": "owner_request_approval",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "action",
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Upload a file from the job folder to the permit application under a document type.",
+      "name": "permits_attach",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "doc_type": {
+            "enum": [
+              "bf31_transmittal",
+              "contractor_license",
+              "electrical_docs",
+              "equipment_specs",
+              "flood_docs",
+              "hoa_approval",
+              "install_instructions",
+              "land_clearing_affidavit",
+              "noc",
+              "pas_screening",
+              "permit_application",
+              "plumbing_docs",
+              "pool_barrier_specs",
+              "pool_safety_form",
+              "product_approvals",
+              "resubmittal_cover",
+              "roof_affidavit",
+              "roof_scope",
+              "sealed_plans",
+              "septic_approval",
+              "site_plan",
+              "subcontractor_list",
+              "tdh_calcs",
+              "zoning_clearance"
+            ],
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "doc_id",
+          "doc_type"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Check that the contractor license class and the local registration/portal account on file fit this job's AHJ (required before permits.submit in the v2 counties). Returns fits and any problems.",
+      "name": "permits_check_license",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List plan-review comments on the application.",
+      "name": "permits_comments",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Permit requirements for a county, trade and contract value (public rules; no login). Pass job_id to resolve the job's permit authority (AHJ: the city when the lot is inside city limits, else the county) and which conditional items apply to that job.",
+      "name": "permits_requirements",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "county": {
+            "enum": [
+              "marion",
+              "alachua",
+              "lake",
+              "hillsborough",
+              "orange",
+              "pinellas",
+              "lee",
+              "polk",
+              "brevard",
+              "volusia",
+              "osceola",
+              "sarasota",
+              "leon",
+              "st_lucie",
+              "flagler",
+              "pasco",
+              "seminole"
+            ],
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "trade": {
+            "enum": [
+              "pool",
+              "reroof",
+              "fence",
+              "screen_enclosure"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "county",
+          "trade",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "OFFICIAL: respond to one plan-review comment (needs owner approval for permits.respond). action=corrected means the corrected document is already attached; when every open comment is answered the reviewer re-reviews automatically.",
+      "name": "permits_respond",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "corrected",
+              "clarify"
+            ],
+            "type": "string"
+          },
+          "comment_id": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "comment_id",
+          "action"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "OFFICIAL: submit (or resubmit) the permit application for plan review (needs owner approval for permits.submit). In the v2 counties pass ahj (from permits.requirements with job_id) and check the license first.",
+      "name": "permits_submit",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "ahj": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Flag a customer change order on the job (before changing choices).",
+      "name": "selections_flag_change_order",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Get the fixed price list for a trade. Quote ONLY these prices.",
+      "name": "selections_price_list",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "trade": {
+            "enum": [
+              "pool",
+              "reroof",
+              "fence",
+              "screen_enclosure"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "trade"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Compute the quote for the recorded choices (from the price list only).",
+      "name": "selections_quote",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Record (or update) the customer's choice of a price-list item. qty=0 removes it.",
+      "name": "selections_record_choice",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id",
+          "item_id",
+          "qty"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Send the customer the change-order form to sign (owner policy: a change order over 10% of the original contract needs the signed form before the revised summary). Flag the change order first.",
+      "name": "selections_request_signature",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Send the selections summary to the customer. OFFICIAL when it contains prices (needs owner approval for selections.send_summary).",
+      "name": "selections_send_summary",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  }
+]

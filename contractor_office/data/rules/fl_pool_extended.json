@@ -1,0 +1,2168 @@
+{
+  "cities": {
+    "cape_coral": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "lee",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "EnerGov CSS; automated inspection scheduling (phone line).",
+      "name": "City of Cape Coral",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Permit Document Center includes Above Ground Pool documents.",
+      "portal": "EnerGov Citizen Self-Service (CSS).",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor account in EnerGov CSS."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated"
+    },
+    "clearwater": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "pinellas",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        }
+      ],
+      "inspection_scheduling": "Online permitting, 24-hour inspection phone line, and text message options.",
+      "name": "City of Clearwater",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Residential In-Ground Pools/Spas & Enclosures checklist requires verifying city jurisdiction first.",
+      "portal": "Clearwater online permitting / Accela ePermit.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractors/homeowners follow separate checklist steps."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "daytona_beach": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "volusia",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "iMS for online services; city permits/licensing support.",
+      "name": "City of Daytona Beach",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Pools and outdoor structures generally require city permits; verify city permit type in iMS.",
+      "portal": "Intuitive Municipal Services (iMS).",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Registered iMS users can obtain permits, submit plans, check status."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; File naming / document-type rules found"
+    },
+    "deltona": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "volusia",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Automated inspection system (phone line); portal shows inspector/contact.",
+      "name": "City of Deltona",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Permitting forms include Above Ground Pool and In Ground Pool permit PDFs.",
+      "portal": "Online self-service portal for permits after July 16, 2019.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor details required where applicable."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "fort_myers": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "lee",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "EnerGov inspections; city instructional videos.",
+      "name": "City of Fort Myers",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Swimming pool/spa permit fees appear in city code/fee references; current submittal through EnerGov.",
+      "portal": "Tyler EnerGov Customer Self Service.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Digital signature affidavit required for design professionals submitting electronically."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "kissimmee": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "osceola",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Package should include permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site plan or survey"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas trade documents as applicable"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas trade documents as applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "barrier/safety documents"
+        },
+        {
+          "condition": null,
+          "doc_type": "contractor_license",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "contractor information"
+        }
+      ],
+      "inspection_scheduling": "EnerGov portal requests inspections.",
+      "name": "City of Kissimmee",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Pools & Spas listed in request inspection flow; Toho Water Authority may be separate for water/sewer.",
+      "portal": "EnerGov portal / Energy portal as labeled by city.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Licensed contractors/homeowners use city permit process."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "City instructions identify a three-step online flow: confirm city jurisdiction, determine permit type, submit application in the EnerGov portal."
+    },
+    "lakeland": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "polk",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Building Inspection Division handles inspections; city tracker map for permits/projects.",
+      "name": "City of Lakeland",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Pool permits follow city building inspection permit applications.",
+      "portal": "iMS for permit applications; ePlan/ProjectDox for plans.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractors should use iMS especially for permits requiring plans."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "melbourne": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "brevard",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Inspections between 7:45am and 4pm; timeframe requests 7:30-8am.",
+      "name": "City of Melbourne",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Swimming pools and solar pool heaters require permits.",
+      "portal": "City Building Section applications / plans permits services.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Permit holder/contractor works with Building Section."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "north_port": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "sarasota",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        }
+      ],
+      "inspection_scheduling": "Accela Citizen Portal or automated line (phone line).",
+      "name": "City of North Port",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Pool permits use city permit forms and building review.",
+      "portal": "Accela Citizen Access launched Dec. 9, 2024.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "ACA account required; application fees through portal."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated"
+    },
+    "orlando": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "orange",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "Permits & Inspections services schedule inspections and check status.",
+      "name": "City of Orlando",
+      "noc_rule": "File a Recorded Notice of Commencement You need to submit a recorded Notice of Commencement to the City of Orlando if your permit has a contract price greater than $5,000 and you need to schedule an inspection.",
+      "pool_note": "Residential permitting requirements cover permit/plans/docs/fees/inspections; NOC for projects over threshold.",
+      "portal": "City digital permit application plus ProjectDox for plan upload.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor/applicant handled through city digital permit workflow."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "palm_bay": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "brevard",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application (submitted through the AHJ portal)"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Residential requirements page lists Swimming Pool Requirements (RES), Swimming Pool Electrical Checklist, Swimming Pool Electrical Plan Review Checklist, Pool Enclosure Requirements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "and Residential Swimming Pool/Spa/Hot Tub Safety Act Affirmation"
+        }
+      ],
+      "inspection_scheduling": "Permits and inspections services through city portal.",
+      "name": "City of Palm Bay",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "City Building Permits and Inspections; verify pool form requirements by permit type.",
+      "portal": "iMS/ePermitHub Digital Plan Room for electronic submission/review.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor portal/registration through city process."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Effective March 3, 2025, ePermitHub Digital Plan Room supports full electronic submission, review, approval, upload of plans/documents, review status, issue response, and approved document download."
+    },
+    "palm_coast": {
+      "ahj_note": "Separate city AHJ from Flagler County.",
+      "ahj_type": "city",
+      "county": "flagler",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Portal or (phone line).",
+      "name": "City of Palm Coast",
+      "noc_rule": "Notice of Commencement for Subcontractors FILLABLE FORM v5.18.pdf/ Notice of Commencement for Subcontractors FILLABLE FORM v5.18.pdf",
+      "pool_note": "Above-ground pools require permits; pool must have enclosure/fence/screen/wall rules.",
+      "portal": "Palm Coast online permit portal.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Building contractor information on permit search; city portal account."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "port_st_lucie": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "st_lucie",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Use city in-ground pool permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "In-person and virtual inspections scheduled online through E-Permitting Portal.",
+      "name": "City of Port St. Lucie",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Above Ground Pool Permit form; virtual inspections currently include pool heaters.",
+      "portal": "Contractor E-Permits Portal for residential/commercial contractor applications.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "City no longer sponsors contractor registration, but city registration still required for approved St. Lucie County/DBPR licenses."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Submit through Port St. Lucie contractor e-permits/building permit route; use current Building Permits applications/checklists page for latest forms."
+    },
+    "st_petersburg": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "pinellas",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "Building Permits System and city inspections resources.",
+      "name": "City of St. Petersburg",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Pool permits use city forms/application process; verify reclaimed water and flood rules.",
+      "portal": "Online Building Permits System / Click2Gov-style city system plus email/in-person paths for forms.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "City building/permitting office at MSC; contractor submittal depends on permit type."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated"
+    },
+    "tallahassee": {
+      "ahj_note": "City works through Customer Permit Portal; related to Leon/TLC permitting ecosystem.",
+      "ahj_type": "city",
+      "county": "leon",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Portal and IVR; inspection docs list IVR and permit service center.",
+      "name": "City of Tallahassee",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Swimming Pool Permits page and pool permit checklist exist; residential review timeframe noted as 5 work days.",
+      "portal": "Customer Permit Portal and ePlan review.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor account in portal."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "tampa": {
+      "ahj_note": "Separate city AHJ.",
+      "ahj_type": "city",
+      "county": "hillsborough",
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "ACA schedules inspections; FAQ points to Accela search/building permits.",
+      "name": "City of Tampa",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Residential permits include pool/fence/roof/remodeling category.",
+      "portal": "Tampa Accela Citizen Access for building permits and planning applications.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractors use ACA account; digital plan room integrated with Accela."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    }
+  },
+  "counties": {
+    "brevard": {
+      "ahj_note": "County handles unincorporated; many Brevard cities, including Palm Bay and Melbourne, are separate.",
+      "ahj_type": "county",
+      "cities": [
+        "melbourne",
+        "palm_bay"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Application for Building Permit"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plot plan showing work, dimensions, and setbacks"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plans including Residential Swimming Pool, Spa and Hot Tub Safety Act, construction plans, engineered plans"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plans including Residential Swimming Pool, Spa and Hot Tub Safety Act, construction plans, engineered plans"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC when job value exceeds threshold"
+        },
+        {
+          "condition": null,
+          "doc_type": "subcontractor_list",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "subcontractor authorization"
+        },
+        {
+          "condition": null,
+          "doc_type": "land_clearing_affidavit",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "land clearing affidavit"
+        }
+      ],
+      "inspection_scheduling": "BASS inspection requests and county Building Inspection Request tools.",
+      "name": "Brevard County",
+      "noc_rule": "NOC language found; verify threshold and timing before first inspection/issuance.",
+      "pool_note": "Residential Pool page: registered contractors can apply online, upload docs, monitor progress, schedule inspections, pay fees.",
+      "portal": "BASS online permitting for licensed contractors.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Online permitting only for licensed contractors; verify license status first."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "BASS document names/types matter: N.O.C., Application Documents, Plans, Plot Plan. Licensed contractors can apply online and upload documents through BASS."
+    },
+    "flagler": {
+      "ahj_note": "County Central Permitting for unincorporated Flagler; Palm Coast city separate.",
+      "ahj_type": "county",
+      "cities": [
+        "palm_coast"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Online portal manages inspections; phone support listed.",
+      "name": "Flagler County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Pool permits through county building/central permitting where county is AHJ.",
+      "portal": "Flagler Online Permit Portal from Central Permitting page.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor licensing monitored by Building and Inspections."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Signed/sealed or electronically verifiable design documents may be required"
+    },
+    "hillsborough": {
+      "ahj_note": "County Development Services for unincorporated jurisdiction; Tampa and other cities separate.",
+      "ahj_type": "county",
+      "cities": [
+        "tampa"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application (submitted through the AHJ portal)"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plans"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "HillsGovHub schedules inspections; county also provides inspection guidance pages.",
+      "name": "Hillsborough County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Residential/mobile home checklists include pools.",
+      "portal": "HillsGovHub for permits, licensing, payments, and plan review.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor licensing handled in HillsGovHub."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Submit building and subtrade permits through HillsGovHub; use the county residential/commercial pool requirements pages as the attachment checklist."
+    },
+    "lee": {
+      "ahj_note": "County jurisdiction for unincorporated Lee; Fort Myers and Cape Coral are separate city AHJs.",
+      "ahj_type": "county",
+      "cities": [
+        "cape_coral",
+        "fort_myers"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application (submitted through the AHJ portal)"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "eConnect or Automated Inspection System (phone line).",
+      "name": "Lee County",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Pool Guide PDF provides pool application/permitting instructions.",
+      "portal": "eConnect / Accela Citizen Access.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "County contractor registration applies where Lee County is AHJ."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Submit through Lee County eConnect/Accela; pool guide provides fee/application pathway and commercial pre-application health/development review items."
+    },
+    "leon": {
+      "ahj_note": "Tallahassee/Leon shared permit portal; city and county processes are closely linked.",
+      "ahj_type": "county",
+      "cities": [
+        "tallahassee"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "Online ACA, IVR, and text scheduling.",
+      "name": "Leon County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Pool permits appear in building services forms.",
+      "portal": "TLC Permits / Accela ACA.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor accounts through TLC/ACA workflow."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "orange": {
+      "ahj_note": "County Fast Track covers unincorporated Orange County; Orlando and other municipalities separate.",
+      "ahj_type": "county",
+      "cities": [
+        "orlando"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Fast Track for inspection requests, scheduling, and tracking.",
+      "name": "Orange County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Residential Swimming Pool Permit page directs application through Fast Track.",
+      "portal": "Fast Track Online Services for all new permits and plan/docs submittal.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor registration/credentials flow through Fast Track."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "osceola": {
+      "ahj_note": "County AHJ outside cities such as Kissimmee and St. Cloud.",
+      "ahj_type": "county",
+      "cities": [
+        "kissimmee"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "note": "AHJ package not itemized in the public source; statewide minimum used",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "Portal schedules inspections.",
+      "name": "Osceola County",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "Pool permit flow is standard building permit unless in city AHJ.",
+      "portal": "Online Permit Center / Citizen Access.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractors create account in county portal."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated"
+    },
+    "pasco": {
+      "ahj_note": "County AHJ for unincorporated Pasco.",
+      "ahj_type": "county",
+      "cities": [],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application (submitted through the AHJ portal)"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Pool, Spa and Hot Tub Affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "PascoGateway schedules inspections and provides results.",
+      "name": "Pasco County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Residential permits list Pool and Spa.",
+      "portal": "PascoGateway / Accela for permit applications, searches, fees, and contractor licenses.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractors must register on PascoGateway to pull permits and obtain inspections."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated"
+    },
+    "pinellas": {
+      "ahj_note": "County Building Services covers unincorporated Pinellas and listed contract municipalities.",
+      "ahj_type": "county",
+      "cities": [
+        "clearwater",
+        "st_petersburg"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        }
+      ],
+      "inspection_scheduling": "Access Portal schedules inspections; text results available.",
+      "name": "Pinellas County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Residential permit pages route inspection scheduling through Access Portal.",
+      "portal": "Pinellas County Access Portal / Accela.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "PCCLB contractor license updates through Access Portal."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated"
+    },
+    "polk": {
+      "ahj_note": "County building division for unincorporated Polk; cities such as Lakeland separate.",
+      "ahj_type": "county",
+      "cities": [
+        "lakeland"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        }
+      ],
+      "inspection_scheduling": "Access Portal schedules onsite/offline/virtual inspections and tracks inspector info.",
+      "name": "Polk County",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "County building process supports pool permits through standard residential/building portal.",
+      "portal": "Polk County Access Portal / Accela.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor licensing through county building services."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "sarasota": {
+      "ahj_note": "County AHJ for unincorporated; City of Sarasota/North Port separate.",
+      "ahj_type": "county",
+      "cities": [
+        "north_port"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Prepare building permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site plan or survey showing pool/equipment/setbacks/easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas documents as applicable"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas documents as applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "barrier/safety documents"
+        },
+        {
+          "condition": null,
+          "doc_type": "contractor_license",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "contractor/authorized-agent information"
+        },
+        {
+          "condition": "flood_zone",
+          "doc_type": "flood_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "and any flood/coastal/environmental documents triggered by parcel review"
+        }
+      ],
+      "inspection_scheduling": "Online permitting plus inspection hotlines and IVR.",
+      "license_requirements": [
+        {
+          "activity": "pool_construction",
+          "blocking_if_missing": false,
+          "renewal": "not_applicable_county_tax_repealed",
+          "required_party": "company",
+          "requirement_type": "business_tax_receipt",
+          "source": "public permit pages (compiled)",
+          "summary": "Sarasota County business tax is no longer collected after repeal; municipal business taxes may still apply inside city limits."
+        }
+      ],
+      "name": "Sarasota County",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "County building permits include pool-related residential workflows.",
+      "portal": "Accela Citizen Access online permitting.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Licensed contractor registration/tracking through Accela."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "ACA handles permit application, contractor registration, plan review tracking, fees, and inspections."
+    },
+    "seminole": {
+      "ahj_note": "County building services for unincorporated Seminole.",
+      "ahj_type": "county",
+      "cities": [],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "site/plot plan or survey showing pool, equipment, dimensions, setbacks, easements"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool construction plans / engineered drawings"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical documents or sub-permit"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "plumbing/gas/mechanical documents where applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "equipment_specs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "equipment manufacturer specifications"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool barrier / fence / safety act affidavit"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "before_first_inspection",
+          "text": "NOC / recorded Notice of Commencement where threshold applies"
+        },
+        {
+          "condition": null,
+          "doc_type": "resubmittal_cover",
+          "source": "public permit pages (compiled)",
+          "stage": "resubmittal",
+          "text": "revision/resubmittal cover sheet or response-to-comments process"
+        }
+      ],
+      "inspection_scheduling": "Building Permits Online schedules/cancels inspections.",
+      "name": "Seminole County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Pool permit requirements flow through building permit submittal and plan review.",
+      "portal": "Building Permits Online plus EPlan/ProjectDox for plan review.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "portal_account",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor credentials through county building workflow."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "PDF attachments indicated; Electronic upload / plan review indicated; Signed/sealed or electronically verifiable design documents may be required; File naming / document-type rules found"
+    },
+    "st_lucie": {
+      "ahj_note": "County AHJ outside city portals; Port St. Lucie separate.",
+      "ahj_type": "county",
+      "cities": [
+        "port_st_lucie"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "Prepare building permit application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "pool/site plan or survey"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "engineered pool construction plans"
+        },
+        {
+          "condition": null,
+          "doc_type": "electrical_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas documents as applicable"
+        },
+        {
+          "condition": "spa_or_heater",
+          "doc_type": "plumbing_docs",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "electrical/plumbing/gas documents as applicable"
+        },
+        {
+          "condition": null,
+          "doc_type": "pool_safety_form",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "barrier/fence documents"
+        },
+        {
+          "condition": null,
+          "doc_type": "contractor_license",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "contractor licensing information"
+        }
+      ],
+      "inspection_scheduling": "EnerGov CSS requests inspections; phone available.",
+      "name": "St. Lucie County",
+      "noc_rule": "NOC timing/threshold not confirmed in source pass; verify before first inspection.",
+      "pool_note": "No paper/email applications for county permit applications in EnerGov workflows.",
+      "portal": "Tyler EnerGov CSS platform.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Contractor licensing handled in county platform."
+      },
+      "resubmittal_rule": "Revision path not confirmed in public source pass.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Tyler EnerGov CSS is the county online platform for permitting, planning, contractor licensing, application submission, progress tracking, inspections, and fee payment."
+    },
+    "volusia": {
+      "ahj_note": "County AHJ for unincorporated Volusia; cities such as Deltona and Daytona Beach separate.",
+      "ahj_type": "county",
+      "cities": [
+        "daytona_beach",
+        "deltona"
+      ],
+      "documents": [
+        {
+          "condition": null,
+          "doc_type": "permit_application",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "completed application"
+        },
+        {
+          "condition": null,
+          "doc_type": "site_plan",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "and pool plan/site documentation per checklist"
+        },
+        {
+          "condition": null,
+          "doc_type": "sealed_plans",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "and pool plan/site documentation per checklist"
+        },
+        {
+          "condition": "noc_threshold",
+          "doc_type": "noc",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "recorded/certified NOC or affidavit with filed NOC copy"
+        },
+        {
+          "condition": null,
+          "doc_type": "subcontractor_list",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "subcontractor/license information"
+        },
+        {
+          "condition": null,
+          "doc_type": "contractor_license",
+          "source": "public permit pages (compiled)",
+          "stage": "plan_review",
+          "text": "subcontractor/license information"
+        }
+      ],
+      "inspection_scheduling": "Connect Live schedules inspections; requests before 3pm generally next business day.",
+      "name": "Volusia County",
+      "noc_rule": "NOC form published by the AHJ; record it before the first inspection.",
+      "pool_note": "Swimming Pool permits use a two-step Connect Live application process.",
+      "portal": "Connect Live online permitting.",
+      "registration": {
+        "blocking_if_missing": true,
+        "requirement_type": "local_registration",
+        "source": "public permit pages (compiled)",
+        "text": "Volusia licensed contractors and owner-builders use Connect Live."
+      },
+      "resubmittal_rule": "Revision/resubmittal form published by the AHJ.",
+      "source": "public permit pages (compiled)",
+      "upload_rules": "Use Volusia Connect Live/permit center forms; checklist is a package-order document for residential in-ground pools."
+    }
+  },
+  "meta": {
+    "description": "Florida residential pool permit rules for 14 counties and 16 city AHJs, compiled from public county/city permit pages (not re-verified item by item for this release) (document lists, submission steps, portal names, NOC/resubmittal/inspection procedure text, contractor registration and state license-class requirements). No contacts, people, accounts, IDs or URLs.",
+    "noc_threshold_usd": 5000,
+    "scope_split_rule": "Check address-specific AHJ first; confirm separate electrical/plumbing/gas, fence/barrier, screen enclosure, paver/deck, drainage/engineering, and DOH/environmental releases as scope requires.",
+    "source": "public permit pages (compiled)"
+  },
+  "state": {
+    "license_requirements": [
+      {
+        "activity": "pool_construction",
+        "blocking_if_missing": true,
+        "renewal": "job_scope_and_contract_review",
+        "required_party": "company_or_prime_contractor",
+        "requirement_type": "contractor_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Florida pool job mobilization must resolve the trade-scope path: electrical, plumbing, swimming-pool, and other regulated trade work must be held by the contractor or subcontracted to the appropriate state certified or registered trade contractor."
+      },
+      {
+        "activity": "electrical",
+        "blocking_if_missing": true,
+        "renewal": "active_license_and_job_scope_review",
+        "required_party": "electrical_contractor_or_subcontractor",
+        "requirement_type": "contractor_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Pool electrical wiring, equipment hookups, raceways, conduit, fixtures, apparatus, or electrical-energy systems require review for a Florida electrical contractor holding or appropriately licensed electrical subcontractor path."
+      },
+      {
+        "activity": "plumbing",
+        "blocking_if_missing": true,
+        "renewal": "active_license_and_job_scope_review",
+        "required_party": "plumbing_contractor_or_qualified_trade_subcontractor",
+        "requirement_type": "contractor_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Pool plumbing, swimming-pool piping, potable-water, sanitary-sewer, storm-drain, or direct water/sewer connection work needs a scope decision and proper Florida plumbing or otherwise qualified trade contractor evidence."
+      },
+      {
+        "activity": "pool_construction_specialty",
+        "blocking_if_missing": true,
+        "renewal": "active_license_and_supervision_review",
+        "required_party": "pool_specialty_subcontractor_or_supervising_pool_contractor",
+        "requirement_type": "specialty_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Florida swimming-pool specialty contractor work is limited to the specific specialty category and must operate under a properly licensed pool/spa contractor path rather than direct public contracting."
+      },
+      {
+        "activity": "concrete_decking",
+        "blocking_if_missing": true,
+        "renewal": "active_license_and_job_scope_review",
+        "required_party": "pool_decking_specialty_or_pool_contractor",
+        "requirement_type": "specialty_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Pool deck or concrete/decking mobilization needs explicit review for DBPR-recognized pool decking, structural, or pool/spa contractor scope before treating a decking crew as legally ready."
+      },
+      {
+        "activity": "pool_construction",
+        "blocking_if_missing": true,
+        "renewal": "needs_license_specific_review",
+        "required_party": "company_or_qualifier",
+        "requirement_type": "contractor_license",
+        "source": "public permit pages (compiled)",
+        "summary": "Florida pool construction/specialty work requires the correct DBPR construction-industry license or qualified supervising contractor path; specialty pool contractors are limited to their specialty scope and cannot contract directly with the public."
+      }
+    ]
+  }
+}

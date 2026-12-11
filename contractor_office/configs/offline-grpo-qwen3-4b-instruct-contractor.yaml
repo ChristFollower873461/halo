@@ -1,0 +1,79 @@
+# Copyright 2026 The contractor-office authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Offline GRPO — Qwen3-4B-Instruct-2507 on the contractor-office simulator, reward = the sim's deterministic checker.
+# LoRA on one GPU. See contractor_office/README.md ("Training with Halo") and
+# agent-docs/training-methods/grpo/offline.md.
+#
+# Data: contractor_office/halo_training/make_offline_grpo_dataset.py (train jobs only). Each row is one group: the
+# chat up to a branch turn, 8 sampled next turns, and for each the checker's score of the episode the policy then
+# played to the end.
+# Launch: python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-qwen3-4b-instruct-contractor.yaml \
+#   --dataset=<groups.jsonl> --output_dir=<dir>
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: sdpa
+bf16: true
+
+# --- Dataset ---
+dataset:
+- contractor-office-offline-grpo.jsonl
+tools_field: tools          # the sim's 29 tool schemas, rendered by the chat template as at sampling time
+remove_unused_columns: false
+
+# --- Offline GRPO ---
+advantage_method: z_norm    # GRPO's (r - mean) / std per group
+drop_degenerate_groups: true
+loss_type: dapo
+kl_beta: 0.0                # LoRA keeps the policy close to the base; no reference forward
+initial_min_log_prob: -0.5  # ramps to min_log_prob (-3.0)
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 5
+seed: 1234
+
+# --- Sequence Lengths ---
+max_prompt_length: 16384    # the generator skips branch points with longer prompts, so nothing is cut
+max_completion_length: 512
+
+# --- Output ---
+output_dir: /tmp/contractor-office-grpo
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+eval_strategy: "no"
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+dataloader_drop_last: false
