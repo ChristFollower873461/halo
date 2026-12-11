@@ -11,7 +11,7 @@ tags:
   - agents
 ---
 
-# <MODEL REPO NAME> — a 4B contractor-office agent post-trained with Halo
+# contractor-office-qwen3-4b-halo — a 4B contractor-office agent post-trained with Halo
 
 **Made for the White Circle Halo Competition (track `ft-hf`).**
 
@@ -39,9 +39,9 @@ By task (base → this model): full job 0.128 → 0.440, inspections 0.025 → 0
 Three rounds of Halo offline GRPO (LoRA r=32), each on the policy's own play on train jobs: at chosen turns, several
 sampled next turns are each played to the end, and the checker scores the ending. Rounds 1 and 2 were merged 0.75 /
 0.25 with Halo's `merge_models.py`; round 3 continued from that with a KL term and was accepted by a stop rule written
-down before its data was generated. Details, code and every evaluation: <PUBLIC FORK URL>/tree/<BRANCH>/contractor_office.
+down before its data was generated. Details, code and every evaluation: https://github.com/ChristFollower873461/halo/tree/work/contractor_office.
 
-Training data: <DATASET REPO URL>. Generated only by this model's own earlier versions and the base model (vLLM).
+Training data: https://huggingface.co/datasets/PhillyCheese111221/contractor-office-offline-grpo. Generated only by this model's own earlier versions and the base model (vLLM).
 No other model's output is in the data, labels or rewards.
 
 ## Use

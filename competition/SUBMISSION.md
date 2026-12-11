@@ -10,8 +10,8 @@ update this file in the same commit as the manifest, and state no number here th
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
 - Best-use tracks: none
-- Team lead: <!-- @github-handle (PJ to fill) -->
-- Branch of the public fork that holds the final code: <!-- for example work (PJ to fill) -->
+- Team lead: @ChristFollower873461
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
@@ -52,8 +52,9 @@ then run once on held-out. All held-out runs, including rejected ones, are in `c
 ## How to reproduce
 
 ```bash
-# eval (finetune.eval_command): needs vLLM, e.g. in Halo's vLLM image; --engine hf runs in the Halo training image
-python contractor_office/halo_training/eval_heldout.py --model Qwen/Qwen3-4B-Instruct-2507 --seeds 0 1 2
+# eval (finetune.eval_command / run.command): needs vLLM, e.g. in Halo's vLLM image; --engine hf runs in the Halo training image
+python contractor_office/halo_training/eval_heldout.py --model PhillyCheese111221/contractor-office-qwen3-4b-halo --seeds 0 1 2
+python contractor_office/halo_training/eval_heldout.py --model Qwen/Qwen3-4B-Instruct-2507 --seeds 0 1 2   # baseline
 # data (finetune.dataset_code), then training (finetune.command)
 python contractor_office/halo_training/make_offline_grpo_dataset.py --model Qwen/Qwen3-4B-Instruct-2507 --seed 1234 \
     --out contractor_office/data/halo/offline-grpo.jsonl
@@ -70,7 +71,8 @@ the listed types. Training: 2.5 to 7 h of data generation and 2 to 3 h of traini
 ## What it builds on
 
 Halo (offline GRPO trainer, environment interface, LoRA merge). `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0) as the
-base model and the only model that generated training data. vLLM for sampling. <!-- builds_on: PJ to confirm -->
+base model; the model's own earlier rounds generated the rest of the training data. vLLM for sampling. Nothing else
+reused (`builds_on` is empty).
 
 ## Limits
 
@@ -87,4 +89,5 @@ base model and the only model that generated training data. vLLM for sampling. <
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules accepted by: @ChristFollower873461 (on registration). Terms reviewed against this submission on 2026-12-11; no
+  conflict found.

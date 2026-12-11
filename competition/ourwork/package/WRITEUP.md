@@ -1,6 +1,6 @@
 # Teaching a 4B model to run a contractor office, with Halo
 
-Team lead: @<PJ GITHUB HANDLE>
+Team lead: @ChristFollower873461
 
 ## What and why
 
@@ -59,11 +59,11 @@ passed round 3).
 
 ## Reproduce
 
-Code and configs: <PUBLIC FORK URL>, branch <BRANCH>, folder `contractor_office/`. Model: <MODEL REPO URL>.
-Data: <DATASET REPO URL>.
+Code and configs: https://github.com/ChristFollower873461/halo, branch work, folder `contractor_office/`. Model: https://huggingface.co/PhillyCheese111221/contractor-office-qwen3-4b-halo.
+Data: https://huggingface.co/datasets/PhillyCheese111221/contractor-office-offline-grpo.
 
 ```bash
-python contractor_office/halo_training/eval_heldout.py --model <MODEL REPO> --seeds 0 1 2
+python contractor_office/halo_training/eval_heldout.py --model PhillyCheese111221/contractor-office-qwen3-4b-halo --seeds 0 1 2
 ```
 
 The full training chain is `finetune.command` in `competition/submission.yaml`.
