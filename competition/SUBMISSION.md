@@ -39,7 +39,8 @@ python contractor_office/halo_training/make_offline_grpo_dataset.py --model Qwen
     --out contractor_office/data/halo/offline-grpo.jsonl
 python scripts/training/grpo/offline.py contractor_office/configs/offline-grpo-qwen3-4b-instruct-contractor.yaml \
     --output_dir=<dir>
-python scripts/after_training/merge_peft_adapters.py --adapter_dir <dir> --output_dir <merged>
+python scripts/after_training/merge_peft_adapters.py --adapter_dir <dir>/checkpoint-79 --output_dir <merged>
+python contractor_office/halo_training/restore_base_files.py <merged> --base Qwen/Qwen3-4B-Instruct-2507  # for vLLM
 ```
 
 <!-- GPUs, GPU type, minutes: filled from the runs. -->

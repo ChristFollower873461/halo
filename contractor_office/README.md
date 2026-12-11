@@ -141,6 +141,11 @@ it. The groups are branch points:
 3. Halo's `scripts/training/grpo/offline.py` trains a LoRA on the groups with z-normalised group advantages
    (`configs/offline-grpo-qwen3-4b-instruct-contractor.yaml`).
 
+After training, `scripts/after_training/merge_peft_adapters.py` folds the LoRA into the base weights, and
+`halo_training/restore_base_files.py` puts the base release's config and tokenizer files back: Halo saves them in the
+Transformers 5 layout, which the Transformers 4 inside vLLM images misreads (it loses the RoPE base, and the model
+then writes noise on long prompts).
+
 `halo_training/check_token_parity.py` checks that Halo renders each training row to exactly the tokens the model
 sampled (plus the `\n` the template writes after the end-of-turn token). `halo_training/environment.py` is the same
 sim as a Halo environment for online environment GRPO on a multi-GPU node; its CPU tests pass, but it has not been
