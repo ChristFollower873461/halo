@@ -33,7 +33,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--revision", default=None)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--engine", choices=["vllm", "hf"], default="vllm")
-    p.add_argument("--n", type=int, default=0, help="First n held-out jobs only (0 = all 80).")
+    p.add_argument("--n", type=int, default=0, help="First n jobs only (0 = all).")
+    p.add_argument(
+        "--split",
+        choices=["heldout", "train"],
+        default="heldout",
+        help="heldout for the result; train only for choosing between candidates without the held-out set.",
+    )
     p.add_argument("--max_model_len", type=int, default=32768)
     p.add_argument("--max_tokens", type=int, default=512, help="Cap per assistant turn.")
     p.add_argument("--temperature", type=float, default=0.7)
@@ -58,7 +64,7 @@ def main(argv=None) -> dict:
     )
     engine = make_engine(args.engine, args.model, revision=args.revision, **kwargs)
     sampling = Sampling(args.temperature, args.top_p, args.top_k, args.max_tokens)
-    specs = specs_for_split("heldout", args.n or None)
+    specs = specs_for_split(args.split, args.n or None)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     per_seed = {}
@@ -95,7 +101,7 @@ def main(argv=None) -> dict:
         "model": args.model,
         "revision": args.revision,
         "engine": args.engine,
-        "split": "heldout",
+        "split": args.split,
         "n_jobs": len(specs),
         "seeds": args.seeds,
         "sampling": {
